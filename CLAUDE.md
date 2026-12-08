@@ -15,7 +15,8 @@ its result.
   chosen on 2026-12-08. The design review `docs/design-reviews/2026-12-08-model-builder-design/`
   is closed with this result.
 - The conformance suite pins the or-tools gem 0.18.2: PRD DEC-6. FW-1 tests it.
-- There is no code yet.
+- The packages `@truss-ts/spec` and `@truss-ts/test-support` exist, but they have no product
+  code yet. See "The gate".
 - Published copies (private artifacts):
   - One-pager: https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg
   - Knowledge base: https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46
