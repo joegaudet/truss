@@ -7,7 +7,7 @@
   --g-fg: #172026;
   --g-muted: #51606a;
   --g-border: #dfe6ea;
-  --g-accent: #0e7490;
+  --g-accent: #9a3412;
   --g-accent-soft: rgb(14 116 144 / 0.1);
   /* Amber-700: the brand amber (#f59e0b) is too light for small text on white. */
   --g-amber: #a16207;
@@ -24,7 +24,7 @@
     --g-fg: #e5eef1;
     --g-muted: #98a8ae;
     --g-border: #22323a;
-    --g-accent: #22d3ee;
+    --g-accent: #fdba74;
     --g-accent-soft: rgb(34 211 238 / 0.12);
     --g-amber: #f59e0b;
     --g-coral: #fb7185;

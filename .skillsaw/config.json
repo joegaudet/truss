@@ -1,8 +1,8 @@
 {
   "livery": {
     "name": "Truss",
-    "accent": "#0e7490",
-    "accentDark": "#22d3ee",
+    "accent": "#9a3412",
+    "accentDark": "#fdba74",
     "logo": "docs/site/logo.svg"
   },
   "design": {

@@ -62,7 +62,7 @@ one-pager records each decision and its source.
 
 - `docs/_design/chrome.html`: the Truss chrome, made from the Benchdog dashboard chrome.
 - `docs/_design/dashboard-used.css` and `docs/_design/truss.css`: the tokens (Joinery and the
-  Benchdog dashboard, with the Truss accent `#0e7490`).
+  Benchdog dashboard, with the Truss accent: rust `#9a3412`, dark `#fdba74`).
 - `docs/_design/mockup-src/`: the source of the mock-ups. Each page is a Python dict in
   `truss_pages*.py`. To make the mock-ups again:
 
