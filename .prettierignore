@@ -10,6 +10,8 @@ docs/site/joinery/
 docs/site/404.html
 # The plan, the mock-ups and the design files. Their own tools write them (CLAUDE.md).
 docs/one-pagers/
+docs/prd/
+docs/design-reviews/
 docs/_design/
 docs/index.html
 docs/*.json
