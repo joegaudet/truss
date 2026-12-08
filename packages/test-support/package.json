@@ -1,0 +1,51 @@
+{
+  "name": "@truss-ts/test-support",
+  "version": "0.0.0",
+  "description": "Harnessed harnesses for Truss tests. Planned; not ready to use.",
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/truss.git",
+    "directory": "packages/test-support"
+  },
+  "homepage": "https://joegaudet.com/truss/",
+  "bugs": "https://github.com/joegaudet/truss/issues",
+  "keywords": [
+    "constraints",
+    "rules",
+    "or-tools",
+    "cp-sat"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc --build && tsup",
+    "prepack": "node ../../scripts/legal-files.mjs . && tsup"
+  },
+  "dependencies": {
+    "@harnessed-ts/core": "^0.11.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

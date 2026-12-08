@@ -16,6 +16,28 @@ its result.
   - One-pager: https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg
   - Knowledge base: https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46
 
+## The gate
+
+Use Node 24. The default Node 22 of this machine stops ESLint.
+
+```bash
+volta run --node 24.11.1 pnpm install
+volta run --node 24.11.1 pnpm gate
+```
+
+`pnpm gate` runs each check that CI runs, in the same order: format, build, lint, typecheck,
+unit tests (Vitest and `node --test scripts/*.test.mjs`), guide tests (`docs-app`, headless
+Chrome) and the site build (`pnpm site:gate`, as `pages.yml` builds it). CI runs `pnpm gate` and
+nothing else. To start at one step, use `pnpm gate --from <step>`.
+
+Do not run `pnpm format` on the whole repo. `.prettierignore` keeps `docs/` (the one-pager, the
+mock-ups and the design files) out of Prettier.
+
+The packages are `@truss-ts/spec` and `@truss-ts/test-support`. They have no product code. The
+release kit (`scripts/release-kit/`, `release-kit.json`) and the footer kit
+(`scripts/workbench-footer/`, `workbench-footer.json`) are copies. Do not edit a copy: change
+the source in joegaudet.github.io, then copy the kit again.
+
 ## Decisions of the owner (2026-12-07)
 
 Do not reopen a decision without a question to the owner. The interview table of the
