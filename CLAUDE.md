@@ -11,8 +11,10 @@ its result.
   Its status is **Approved** (2026-12-08).
 - The PRD is `docs/prd/2026-12-08-truss/index.html`. Its status is **Draft**. Its work items
   start with the four feasibility spikes FW-1 to FW-4.
-- A design review compares the three model builder designs:
-  `docs/design-reviews/2026-12-08-model-builder-design/`. WI-18 waits for its result.
+- The model builder uses layout A (rule list and solve panel) for all users: PRD DEC-5,
+  chosen on 2026-12-08. The design review `docs/design-reviews/2026-12-08-model-builder-design/`
+  is closed with this result.
+- The conformance suite pins the or-tools gem 0.18.2: PRD DEC-6. FW-1 tests it.
 - There is no code yet.
 - Published copies (private artifacts):
   - One-pager: https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg

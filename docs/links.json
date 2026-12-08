@@ -4,7 +4,8 @@
     "prd/2026-12-08-truss#WI-1": {
       "adrs": [],
       "decisions": [
-        "DEC-2"
+        "DEC-2",
+        "DEC-6"
       ],
       "depends": [],
       "issue": null,
@@ -57,7 +58,9 @@
     },
     "prd/2026-12-08-truss#WI-13": {
       "adrs": [],
-      "decisions": [],
+      "decisions": [
+        "DEC-6"
+      ],
       "depends": [
         "WI-12"
       ],
@@ -69,7 +72,9 @@
     },
     "prd/2026-12-08-truss#WI-14": {
       "adrs": [],
-      "decisions": [],
+      "decisions": [
+        "DEC-6"
+      ],
       "depends": [
         "WI-12",
         "WI-4"
@@ -110,6 +115,7 @@
     "prd/2026-12-08-truss#WI-17": {
       "adrs": [],
       "decisions": [
+        "DEC-5",
         "DEC-3"
       ],
       "depends": [
@@ -125,7 +131,9 @@
     },
     "prd/2026-12-08-truss#WI-18": {
       "adrs": [],
-      "decisions": [],
+      "decisions": [
+        "DEC-5"
+      ],
       "depends": [
         "WI-17",
         "WI-10"
@@ -135,7 +143,7 @@
         "FR-12",
         "NFR-3"
       ],
-      "title": "TrussModelBuilder in the chosen design"
+      "title": "TrussModelBuilder in layout A (rule list and solve panel)"
     },
     "prd/2026-12-08-truss#WI-19": {
       "adrs": [],
@@ -447,7 +455,8 @@
     "prd/2026-12-08-truss#WI-4": {
       "adrs": [],
       "decisions": [
-        "DEC-1"
+        "DEC-1",
+        "DEC-6"
       ],
       "depends": [],
       "issue": null,
@@ -488,7 +497,8 @@
     "prd/2026-12-08-truss#WI-7": {
       "adrs": [],
       "decisions": [
-        "DEC-2"
+        "DEC-2",
+        "DEC-6"
       ],
       "depends": [
         "WI-1",
