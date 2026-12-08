@@ -1,0 +1,16 @@
+{
+  "order": [
+    "json-spec",
+    "rule-priorities",
+    "objective-stages",
+    "expressions",
+    "decision-tables",
+    "reactive-rules",
+    "pipelines",
+    "configurator",
+    "why-not",
+    "agent-change-requests",
+    "fleet-scheduler",
+    "control-plane"
+  ]
+}
