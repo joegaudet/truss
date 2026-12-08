@@ -233,7 +233,8 @@
       "reqs": [
         "FR-15",
         "FR-16",
-        "NFR-6"
+        "NFR-6",
+        "NFR-7"
       ],
       "title": "Ruby reactive runner and the run log migration"
     },
@@ -346,7 +347,8 @@
       "reqs": [
         "FR-19",
         "NFR-3",
-        "NFR-6"
+        "NFR-6",
+        "NFR-7"
       ],
       "title": "TrussChangeRequest page and the change request migration"
     },

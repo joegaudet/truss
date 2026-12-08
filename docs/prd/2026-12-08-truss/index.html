@@ -410,7 +410,7 @@ table.interview td:first-child{color:var(--ink)}
 ul.assumptions li::marker{color:var(--accent-strong)}
 @media print{figure.uml .uml-bar,.uml-hint{display:none}}
 .decision .review[data-state="in-review"]::before{content:"In review";display:inline-block;font:600 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;background:var(--info-bg);color:var(--info);border-radius:var(--radius-pill);padding:0 8px;margin-right:var(--space-2)}
-</style><!-- /skillsaw:style --><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46#group-not-placed">Not placed</a></li><li><a href="https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg">Truss: a control plane for constraints, rules and pipelines</a></li><li><span aria-current="page">Truss</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"prd/2026-12-08-truss","kb":"https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46","groups":[{"title":"Not placed","projects":[{"title":"Truss: a control plane for constraints, rules and pipelines","href":"https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46#p-one-pager-2026-12-07-truss-control-plane","docs":[{"key":"one-pager/2026-12-07-truss-control-plane","label":"One-pager","title":"Truss: a control plane for constraints, rules and pipelines","href":"https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg"},{"key":"prd/2026-12-08-truss","label":"PRD","title":"Truss","href":"#"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"prd/2026-12-08-truss","title":"Truss","links":[]}</script><!-- /skillsaw:crumbs -->
+</style><!-- /skillsaw:style --><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46#group-not-placed">Not placed</a></li><li><a href="https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg">Truss: a control plane for constraints, rules and pipelines</a></li><li><span aria-current="page">Truss</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"prd/2026-12-08-truss","kb":"https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46","groups":[{"title":"Not placed","projects":[{"title":"Truss: a control plane for constraints, rules and pipelines","href":"https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46#p-one-pager-2026-12-07-truss-control-plane","docs":[{"key":"one-pager/2026-12-07-truss-control-plane","label":"One-pager","title":"Truss: a control plane for constraints, rules and pipelines","href":"https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg"},{"key":"prd/2026-12-08-truss","label":"PRD","title":"Truss","href":"#"}]},{"title":"Model builder design","href":"https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46#p-design-review-2026-12-08-model-builder-design","docs":[{"key":"design-review/2026-12-08-model-builder-design","label":"Design review","title":"Model builder design","href":"../../design-reviews/2026-12-08-model-builder-design/index.html"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"prd/2026-12-08-truss","title":"Truss","links":[]}</script><!-- /skillsaw:crumbs -->
 
 <div class="shell">
 <nav class="toc" aria-label="Contents"></nav>
@@ -432,7 +432,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 
 <section id="summary">
   <h2>Summary</h2>
-  <p>Apps write constraint and rules logic by hand, with fixed relax orders, one objective stage at a time, and failure reasons as strings. Truss makes these features of one JSON spec, which TS and Ruby each compile, and a control plane shows each result and its reason. This PRD has 24 functional and 6 non-functional requirements, 37 work items and 4 spikes, in the 10 release steps of the one-pager. The most risk is in the runtimes: one maintainer for each WASM port, and an or-tools gem that lags OR-Tools. Spikes FW-1 and FW-2 test these first.</p>
+  <p>Apps write constraint and rules logic by hand, with fixed relax orders, one objective stage at a time, and failure reasons as strings. Truss makes these features of one JSON spec, which TS and Ruby each compile, and a control plane shows each result and its reason. This PRD has 24 functional and 7 non-functional requirements, 37 work items and 4 spikes, in the 10 release steps of the one-pager. The most risk is in the runtimes: one maintainer for each WASM port, and an or-tools gem that lags OR-Tools. Spikes FW-1 and FW-2 test these first.</p>
 </section>
 
 <section id="glossary">
@@ -1003,7 +1003,7 @@ flowchart TD
 
 <section id="ui">
   <h2>User interface and prior art</h2>
-  <p>The control plane has nine mock-up pages in the <code>ui/</code> folder of the one-pager, in delivery order. Each page uses the Benchdog dashboard shell, the Joinery tokens and the Truss accent. The model builder has three designs, and the open questions ask which one ships.</p>
+  <p>The control plane has nine mock-up pages in the <code>ui/</code> folder of the one-pager, in delivery order. Each page uses the Benchdog dashboard shell, the Joinery tokens and the Truss accent. The model builder has three designs. A design review compares them, and the owner decides which one ships.</p>
   <a class="walkthrough" href="">Walkthrough <span>Build a model, explain an infeasible solve, relax it, and plan a fleet run</span></a>
   <figure class="screen" id="ui-model-benchdog" data-title="Model builder, Benchdog layout" data-reqs="FR-12 FR-7 FR-8 FR-9" data-new data-where="Control plane, Models page. Planners and rules authors see it.">
 <span class="screen-title">Model builder, Benchdog layout</span>
@@ -1236,6 +1236,11 @@ flowchart TD
 <h3><span class="req-id">NFR-6</span>Host app migrations can go back</h3>
 <p>The Ruby gem adds two tables, for run logs and change requests, through a generator. The host app runs the migration, and it can go back.</p>
 <ul class="ac"><li><b>Given</b> a host app that ran the generator and the migration<br><b>When</b> it rolls back the migration<br><b>Then</b> the two tables are removed<br><b>And</b> the app starts with no error<br></li></ul>
+</article>
+<article class="req" id="NFR-7">
+<h3><span class="req-id">NFR-7</span>Host apps set the retention of run logs and change requests</h3>
+<p>Truss gives a retention option for run logs and change requests, with no default limit. The guide tells host apps to set one.</p>
+<ul class="ac"><li><b>Given</b> a host app with a run log retention of 30 days<br><b>When</b> the retention job runs<br><b>Then</b> it deletes each run log that is older than 30 days<br></li><li><b>Given</b> a host app with no retention option<br><b>When</b> the retention job runs<br><b>Then</b> it deletes nothing<br></li></ul>
 </article>
 </section>
 
@@ -1753,7 +1758,7 @@ classDiagram
   <ul>
     <li>The Foreman agent tool writes DSL or spec changes only. It cannot publish. Only a person approves a change request, and the audit log records who approved it (FR-19).</li>
     <li>The host app controls who can call <code>POST /truss/solve</code> and who can see the control plane. Truss adds no user accounts.</li>
-    <li>A run log keeps the value of each fact, so it can hold data of host app records. The data stays in the host app database. The retention time is an open question.</li>
+    <li>A run log keeps the value of each fact, so it can hold data of host app records. The data stays in the host app database. The host app sets the retention time (NFR-7).</li>
     <li>The demo site solves in the browser and sends no data to a server (NFR-4).</li>
     <li>The repo is public. A CI check stops names of the private reference app (NFR-5).</li>
   </ul>
@@ -1765,10 +1770,10 @@ classDiagram
     <thead><tr><th>Signal</th><th>Where</th><th>Target</th></tr></thead>
     <tbody>
       <tr><td>Conformance result for each fixture and runtime</td><td>CI</td><td>100% equal status and stage scores</td></tr>
-      <tr><td>Solve event: state, runtime, threads, number of solutions</td><td>SolveMachine log</td><td>Unknown: see the open questions</td></tr>
+      <tr><td>Solve event: state, runtime, threads, number of solutions</td><td>SolveMachine log</td><td>Set at release step 3</td></tr>
       <tr><td>Conflict set size and irreducible flag</td><td>Explain log</td><td>Irreducible on 100% of the fixtures (FW-4)</td></tr>
-      <tr><td>Run log outcome and retries</td><td>RunLog table</td><td>Unknown: see the open questions</td></tr>
-      <tr><td>Error of each fleet estimate</td><td>Fleet page</td><td>Reported for each item; target unknown</td></tr>
+      <tr><td>Run log outcome and retries</td><td>RunLog table</td><td>Set at release step 3</td></tr>
+      <tr><td>Error of each fleet estimate</td><td>Fleet page</td><td>Reported for each item; target set at release step 3</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -1979,7 +1984,7 @@ flowchart LR
   </article>
   <article class="work" id="WI-18" data-depends="WI-17 WI-10" data-reqs="FR-12 NFR-3" data-estimate="5" data-team="Ember" data-issue="">
     <h3><span class="work-id">WI-18</span>TrussModelBuilder in the chosen design</h3>
-    <p>The model builder in the design that the review picks. It waits for the open question on the design.</p>
+    <p>The model builder in the design that the owner picks after the design review.</p>
     <p><b>Test first:</b> A harness test that moves a group and expects the new priority in the spec.</p>
   </article>
   <article class="work" id="WI-19" data-depends="WI-3" data-reqs="FR-13" data-estimate="3" data-team="Core" data-issue="">
@@ -2007,7 +2012,7 @@ flowchart LR
     <p><code>packages/rules/</code> fires rules on events and schedules, and writes the run log.</p>
     <p><b>Test first:</b> A fake clock test for the cron, and a test for <code>oncePerRecord</code> and backoff.</p>
   </article>
-  <article class="work" id="WI-24" data-depends="WI-23 WI-7" data-reqs="FR-15 FR-16 NFR-6" data-estimate="5" data-team="Ruby" data-issue="">
+  <article class="work" id="WI-24" data-depends="WI-23 WI-7" data-reqs="FR-15 FR-16 NFR-6 NFR-7" data-estimate="5" data-team="Ruby" data-issue="">
     <h3><span class="work-id">WI-24</span>Ruby reactive runner and the run log migration</h3>
     <p>The gem runs the reactive rules. Its generator adds the run log table.</p>
     <p><b>Test first:</b> The shared rule fixtures in RSpec, and a migration test that rolls back.</p>
@@ -2042,7 +2047,7 @@ flowchart LR
     <p><code>packages/foreman/</code> has the agent tool, the change request and the impact run in TS and Ruby.</p>
     <p><b>Test first:</b> A test that the tool refuses to publish, and an impact test on two fixtures.</p>
   </article>
-  <article class="work" id="WI-31" data-depends="WI-30 WI-24" data-reqs="FR-19 NFR-3 NFR-6" data-estimate="3" data-team="Ember" data-issue="">
+  <article class="work" id="WI-31" data-depends="WI-30 WI-24" data-reqs="FR-19 NFR-3 NFR-6 NFR-7" data-estimate="3" data-team="Ember" data-issue="">
     <h3><span class="work-id">WI-31</span>TrussChangeRequest page and the change request migration</h3>
     <p>The change request page with the diff, the impact and the approval. The gem generator adds the change request table.</p>
     <p><b>Test first:</b> A harness test of the approval, and a migration test that rolls back.</p>
@@ -2085,7 +2090,7 @@ flowchart LR
   <article class="future" id="FW-1" data-kind="spike" data-timebox="3d" data-reqs="FR-3 FR-8 FR-10">
     <h3><span class="future-id">FW-1</span>Does the or-tools gem 0.12+ support the spec features?</h3>
     <p>Use the gem 0.12.0 and the newest release. Build one model of each fixture with four features. The features are an enforcement literal, assumptions with <code>sufficient_assumptions_for_infeasibility</code>, a solution hint, and a solution callback.</p>
-    <p class="decides"><b>Decides:</b> <b>Pass:</b> all four features work on all fixtures. <b>Fail:</b> one feature or more is missing. On a fail, Joe Gaudet decides: patch the gem, or use the Node endpoint from Ruby.</p>
+    <p class="decides"><b>Decides:</b> <b>Pass:</b> all four features work on all fixtures. <b>Fail:</b> one feature or more is missing. Joe Gaudet picks the pinned gem version from the report. On a fail, he also decides: patch the gem, or use the Node endpoint from Ruby.</p>
   </article>
   <article class="future" id="FW-2" data-kind="spike" data-timebox="3d" data-reqs="FR-6 FR-7 NFR-1">
     <h3><span class="future-id">FW-2</span>Do or-tools-wasm and cpsat-js solve the same CpModelProto?</h3>
@@ -2170,7 +2175,7 @@ flowchart LR
 
 <section id="open-questions">
   <h2>Open questions</h2>
-  <ul><li>Approve the one-pager. Until then, this PRD stays Draft. Owner: Joe Gaudet. Date: 2026-12-15.</li><li>Which model builder design ships in step 3: Benchdog, Kiln, Lumberyard, or one for each kind of user? A design review can decide it. WI-18 waits for it. Owner: Joe Gaudet. Date: 2026-12-15.</li><li>Which or-tools gem version does the conformance suite pin? The one-pager read 0.12.0. RubyGems lists 0.18.2 as the newest. FW-1 gives the data. Owner: Joe Gaudet. Date: after FW-1.</li><li>What is the time target of a single-thread browser solve (NFR-1)? FW-2 measures the times. Owner: Joe Gaudet. Date: after FW-2.</li><li>Is an irreducible conflict set the correct pass rule for a readable why-not (FW-4), or is there also a maximum size? Owner: Joe Gaudet. Date: before FW-4.</li><li>What are the targets of the success metrics? The one-pager gives no numbers. Owner: Joe Gaudet. Date: 2026-12-15.</li><li>How long do host apps keep run logs and change requests? A run log can hold the values of host app records. Owner: Joe Gaudet. Date: before step 5.</li><li>Do the teams (Core, Ruby, Ember), the points and the 3-day spike time boxes agree with the plan of the owner? Owner: Joe Gaudet. Date: 2026-12-15.</li></ul>
+  <ul><li>Which model builder design ships in step 3: Benchdog, Kiln, Lumberyard, or one for each kind of user? The design review <code>docs/design-reviews/2026-12-08-model-builder-design/</code> gives the evidence, and Joe Gaudet decides. WI-18 waits for it. Date: at the close of the review.</li><li>Which or-tools gem version does the conformance suite pin? FW-1 tests 0.12.0 and the newest release (0.18.2 on RubyGems), and Joe Gaudet picks from its report. Date: at the end of FW-1.</li><li>What is the time target of a single-thread browser solve (NFR-1)? Joe Gaudet sets it from the times that FW-2 records. Date: at the end of FW-2.</li><li>What are the targets of the success metrics? Joe Gaudet sets them when step 3 ships. Date: release step 3.</li></ul>
 </section>
 
 <section id="interview">
@@ -2178,7 +2183,7 @@ flowchart LR
   <p>Each question of the interview with its answer and its source. A fact from the code or a document, a question that the author did not ask, and an assumption are rows too.</p>
   <div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
-    <tbody><tr><td>Is the one-pager approved?</td><td>No. Its status is In review. The user said to treat it as approved for planning only, so the PRD stays Draft.</td><td>User; One-pager</td></tr><tr><td>Standard or greenfield?</td><td>Greenfield: the repo has no code yet.</td><td>Code (repo root); CLAUDE.md</td></tr><tr><td>Who owns the PRD?</td><td>Joe Gaudet.</td><td>User; One-pager</td></tr><tr><td>Which customers?</td><td>Ember and Rails host apps, and Foreman.</td><td>One-pager</td></tr><tr><td>Which release steps?</td><td>The 10 release steps of the one-pager, unchanged.</td><td>One-pager</td></tr><tr><td>Which spikes come first?</td><td>FW-1 to FW-4, with a pass or fail rule each. WI-1 to WI-4 run them, so later work items can wait for them.</td><td>User</td></tr><tr><td>What is the pass rule of FW-4?</td><td>An irreducible conflict set: the removal of any one member makes the solve feasible.</td><td>Assumption: the user gave no number for a readable set, and the one-pager mitigation says CP-SAT minimizes the set in this mode.</td></tr><tr><td>Which or-tools gem version?</td><td>FW-1 tests 0.12.0, which the one-pager read, and the newest release. RubyGems lists 0.18.2 (2026-10-27) as the newest.</td><td>One-pager; RubyGems</td></tr><tr><td>Which WASM ports?</td><td>or-tools-wasm 2.2.1 and cpsat-js 1.6.0, both Apache-2.0.</td><td>One-pager; npm registry</td></tr><tr><td>Teams and estimates?</td><td>Teams Core, Ruby and Ember. Estimates in points.</td><td>Assumption: the one-pager gives no teams or estimates. The owner confirms them.</td></tr><tr><td>Spike time boxes?</td><td>3 days each.</td><td>Assumption: the owner confirms them.</td></tr><tr><td>Compliance regimes?</td><td>None.</td><td>Code (.skillsaw/config.json has no prd.regimes)</td></tr><tr><td>Can the reference app be named?</td><td>No. The repo is public.</td><td>CLAUDE.md</td></tr><tr><td>Design review for the model builder?</td><td>Not started. It stays an open question.</td><td>One-pager; Assumption: the skill starts a review only on a yes</td></tr><tr><td>Publish the knowledge base?</td><td>No. The user said to publish nothing in this session.</td><td>User</td></tr></tbody>
+    <tbody><tr><td>Is the one-pager approved?</td><td>No. Its status is In review. The user said to treat it as approved for planning only, so the PRD stays Draft.</td><td>User; One-pager</td></tr><tr><td>Standard or greenfield?</td><td>Greenfield: the repo has no code yet.</td><td>Code (repo root); CLAUDE.md</td></tr><tr><td>Who owns the PRD?</td><td>Joe Gaudet.</td><td>User; One-pager</td></tr><tr><td>Which customers?</td><td>Ember and Rails host apps, and Foreman.</td><td>One-pager</td></tr><tr><td>Which release steps?</td><td>The 10 release steps of the one-pager, unchanged.</td><td>One-pager</td></tr><tr><td>Which spikes come first?</td><td>FW-1 to FW-4, with a pass or fail rule each. WI-1 to WI-4 run them, so later work items can wait for them.</td><td>User</td></tr><tr><td>What is the pass rule of FW-4?</td><td>An irreducible conflict set: the removal of any one member makes the solve feasible.</td><td>Assumption, then User (2026-12-08): confirmed with no size limit.</td></tr><tr><td>Which or-tools gem version?</td><td>FW-1 tests 0.12.0, which the one-pager read, and the newest release. RubyGems lists 0.18.2 (2026-10-27) as the newest.</td><td>One-pager; RubyGems</td></tr><tr><td>Which WASM ports?</td><td>or-tools-wasm 2.2.1 and cpsat-js 1.6.0, both Apache-2.0.</td><td>One-pager; npm registry</td></tr><tr><td>Teams and estimates?</td><td>Teams Core, Ruby and Ember. Estimates in points.</td><td>User (2026-12-08)</td></tr><tr><td>Spike time boxes?</td><td>3 days each.</td><td>User (2026-12-08)</td></tr><tr><td>Is the one-pager approved? (second round)</td><td>Yes. Joe Gaudet approved it on 2026-12-08.</td><td>User (2026-12-08)</td></tr><tr><td>Which model builder design ships in step 3?</td><td>A design review gives the evidence. WI-18 waits for the result.</td><td>User (2026-12-08)</td></tr><tr><td>Which or-tools gem version does the suite pin?</td><td>Decide after FW-1.</td><td>User (2026-12-08)</td></tr><tr><td>Is an irreducible conflict set the pass rule of FW-4?</td><td>Yes, with no size limit.</td><td>User (2026-12-08)</td></tr><tr><td>What is the time target of NFR-1?</td><td>Set it after FW-2.</td><td>User (2026-12-08)</td></tr><tr><td>What are the targets of the success metrics?</td><td>Set them at release step 3.</td><td>User (2026-12-08)</td></tr><tr><td>How long do host apps keep run logs and change requests?</td><td>The host app decides. Truss gives a config option with no default limit, and the guide tells host apps to set one.</td><td>User (2026-12-08)</td></tr><tr><td>Compliance regimes?</td><td>None.</td><td>Code (.skillsaw/config.json has no prd.regimes)</td></tr><tr><td>Can the reference app be named?</td><td>No. The repo is public.</td><td>CLAUDE.md</td></tr><tr><td>Design review for the model builder?</td><td>Yes. The review compares the three designs of tab 1.</td><td>User (2026-12-08)</td></tr><tr><td>Publish the knowledge base?</td><td>No. The user said to publish nothing in this session.</td><td>User</td></tr></tbody>
   </table></div>
 </section>
 
@@ -2186,7 +2191,8 @@ flowchart LR
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>First draft from the one-pager: 30 requirements, 37 work items and 4 spikes.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>First draft from the one-pager: 30 requirements, 37 work items and 4 spikes.</td></tr>
+    <tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Applied the answers of the owner: the one-pager is approved, a design review compares the model builder designs, and NFR-7 sets the retention. Four questions stay open.</td></tr></tbody>
   </table></div>
 </section>
 

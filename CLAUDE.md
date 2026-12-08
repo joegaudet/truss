@@ -8,10 +8,12 @@ its result.
 ## Status
 
 - The plan is the feature one-pager `docs/one-pagers/2026-12-07-truss-control-plane/index.html`.
-  Its status is **In review**. Nobody approved it yet.
-- There is no code yet. Do not write product code until the owner approves the one-pager.
-- Next step after approval: write the PRD with the skillsaw `prd` skill:
-  `npx @skillsaw/cli prd new truss --title "Truss" --owner "Joe Gaudet" --one-pager docs/one-pagers/2026-12-07-truss-control-plane`
+  Its status is **Approved** (2026-12-08).
+- The PRD is `docs/prd/2026-12-08-truss/index.html`. Its status is **Draft**. Its work items
+  start with the four feasibility spikes FW-1 to FW-4.
+- A design review compares the three model builder designs:
+  `docs/design-reviews/2026-12-08-model-builder-design/`. WI-18 waits for its result.
+- There is no code yet.
 - Published copies (private artifacts):
   - One-pager: https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg
   - Knowledge base: https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46

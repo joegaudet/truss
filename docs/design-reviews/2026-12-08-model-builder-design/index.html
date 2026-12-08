@@ -1,0 +1,2616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Model builder design</title>
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJUcnVzcyI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZTc0OTAiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNlY2ZlZmYiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0xMCA0NGg0NEwzMiAxOFoiLz48cGF0aCBkPSJNMjEgNDRsMTEtMjYgMTEgMjZNMjEgNDRsMTEtMTEgMTEgMTEiLz48L2c+PGcgZmlsbD0iI2VjZmVmZiI+PGNpcmNsZSBjeD0iMTAiIGN5PSI0NCIgcj0iMy41Ii8+PGNpcmNsZSBjeD0iNTQiIGN5PSI0NCIgcj0iMy41Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSIxOCIgcj0iMy41Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSIzMyIgcj0iMyIvPjwvZz48L3N2Zz4="><script>
+// skillsaw embed mark. `skillsaw <kind> build` puts this script in the style block of each document
+// page, in the head, so it runs before the body. In a frame of the knowledge base viewer (?kb=1), it
+// marks the page as embedded and sets the theme of the viewer, so the first paint has both.
+// base.js does the rest of embed mode.
+(() => {
+  const query = new URLSearchParams(location.search);
+  if (query.get('kb') !== '1' || window.parent === window) return;
+  const root = document.documentElement;
+  root.setAttribute('data-sk-embed', '');
+  const theme = query.get('theme');
+  if (theme === 'dark' || theme === 'light') root.dataset.theme = theme;
+})();
+</script><style>
+:root{--accent:#0e7490;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#22d3ee}}
+:root[data-theme="dark"]{--accent:#22d3ee}
+/* skillsaw base styles. `skillsaw <kind> build` inlines this file into each artifact, after the
+   livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
+   colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
+:root{
+  --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
+  --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
+  --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --accent-line:color-mix(in oklab,var(--accent) 38%,var(--surface));
+  --accent-strong:color-mix(in oklab,var(--accent) 86%,var(--ink));
+  --accent-ink:color-mix(in oklab,var(--accent) 62%,var(--ink));
+  --ok-bg:#e6f4ec;--ok:#157347;--warn-bg:#fbf1dd;--warn:#a05a12;--bad-bg:#fbeae8;--bad:#b42318;--info-bg:#e6eefb;--info:#1f5bb8;
+  --shadow-subtle:0 1px 0 rgba(24,24,24,.04),0 1px 2px rgba(24,24,24,.06);
+  --shadow-pop:0 1px 0 rgba(24,24,24,.06),0 12px 32px rgba(24,24,24,.12);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 4px var(--accent);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --radius-sm:4px;--radius-md:8px;--radius-pill:9999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1240px;margin:0 auto;padding-block:var(--space-8);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--space-8);align-items:start}
+.shell.single{grid-template-columns:minmax(0,1fr)}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);display:flex;flex-direction:column;gap:var(--space-1);max-height:calc(100vh - 96px);overflow-y:auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-4)}.toc{display:none}}
+.toc .overline{margin-bottom:var(--space-2)}
+.toc a{font-size:14px;color:var(--text);text-decoration:none;padding:6px var(--space-3);border-radius:var(--radius-sm)}
+.toc a:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.toc a.sub{padding-left:var(--space-6);font-size:13px}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-subtle);padding:var(--space-12) var(--space-12) var(--space-10);min-width:0}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:740px}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel{max-width:none}
+
+/* top bar: the livery logo, the crumbs, the search and the light / dark toggle (base.js) */
+.sk-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--space-4);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.sk-tools{display:flex;align-items:center;gap:var(--space-3);margin-left:auto}
+.sk-tools input{width:min(220px,40vw);height:32px;padding:0 var(--space-3);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--paper,var(--surface));color:var(--ink);font:inherit;font-size:14px}
+/* a phone: the buttons go on a second row, so the breadcrumb keeps the width of the bar */
+@media (max-width:640px){.sk-tools input{display:none}.sk-top{flex-wrap:wrap;row-gap:var(--space-2)}.sk-id{flex:1 1 0}.sk-tools{flex:1 0 100%;justify-content:flex-end}}
+.brand-logo{display:inline-flex;align-items:center;flex:0 0 auto;text-decoration:none}
+.brand-mark{display:inline-flex}
+.brand-mark svg,.brand-mark img{height:36px;width:auto;display:block}
+.sk-id{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:36px}
+.sk-wordmark{font-weight:700;font-size:20px;line-height:1.15;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-wordmark:hover{color:var(--accent-strong)}
+.sk-top .sk-crumbs{max-width:none;margin:0;padding:0;min-width:0;font-size:13px}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+/* the tree of pages in nav.toc (base.js) */
+.sk-tree,.sk-tree ul{list-style:none;margin:0;padding:0}
+.sk-group{margin:0 0 var(--space-4)}
+.sk-group-title{font:600 12px/1.6 var(--font-mono);color:var(--muted);padding:2px var(--space-3)}
+.toc .sk-tree a{display:block;padding:4px var(--space-3);font-size:14px;overflow-wrap:anywhere}
+.toc .sk-tree a.sk-project-link{font-weight:600}
+.sk-project>ul{margin:2px 0 var(--space-2) var(--space-3);padding-left:var(--space-2);border-left:1px solid var(--line)}
+.toc .sk-doc>a{font-size:13px;color:var(--muted)}
+.sk-doc b{font:500 11px/1.4 var(--font-mono);color:var(--accent-ink);margin-right:6px}
+.toc .sk-tree a[aria-current]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.sk-sections{margin:2px 0 var(--space-2) var(--space-3);border-left:1px solid var(--line)}
+.toc .sk-sections a{font-size:13px;padding:3px var(--space-3)}
+.theme-toggle,.md-toggle,.md-actions button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover,.md-toggle:hover,.md-actions button:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+.md-toggle[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink)}
+
+/* Markdown of the page: closed until the reader opens it with the button in the top bar */
+.md-panel{margin:0 0 var(--space-8);border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface-2);overflow:hidden}
+.md-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+.md-bar p{margin:0;font-size:13px;color:var(--muted)}
+.md-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.md-said{font-size:13px;color:var(--muted)}
+.md-text{margin:0;border:0;border-radius:0;background:none;max-height:60vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--ink);margin:var(--space-12) 0 var(--space-3);padding-top:var(--space-8);border-top:1px solid var(--line);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h3{font-size:19px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-8) 0 var(--space-2);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h4{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-6) 0 var(--space-2)}
+p,li{margin:0 0 var(--space-4)}
+li{margin-bottom:var(--space-2)}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--accent-strong)}
+a:hover{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+code{font:400 .86em/1.4 var(--font-mono);background:var(--line);color:var(--ink);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+pre{font:400 13px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lead{font-size:18px;color:var(--text)}
+.foot{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* header metadata */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3) var(--space-6);margin:var(--space-6) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line)}
+.meta div{min-width:0}
+.meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.meta dd a{display:inline-block;margin-right:var(--space-2)}
+
+/* status tags: put data-status on the tag's parent */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 10px;border-radius:24px;white-space:nowrap;font-weight:600;background:var(--line);color:var(--text)}
+[data-status="in-review"] .tag,[data-status="proposed"] .tag,[data-status="open"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="approved"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="building"] .tag,[data-status="warn"] .tag,[data-status="closed"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="shipped"] .tag,[data-status="accepted"] .tag,[data-status="applied"] .tag,[data-status="pass"] .tag,[data-status="up"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="superseded"] .tag,[data-status="fail"] .tag,[data-status="down"] .tag{background:var(--bad-bg);color:var(--bad)}
+
+/* callouts and state markers */
+.state{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:2px;margin-right:var(--space-2)}
+.state.current{background:var(--line);color:var(--muted)}
+.state.proposed{background:var(--accent-soft);color:var(--accent-strong)}
+.callout{border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:var(--surface-2)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout>:last-child{margin-bottom:0}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-4) 0 var(--space-6)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The interview record on a phone: each row is a small card, with the question, then the answer,
+   then the source. Three columns do not fit in 390 px. */
+@media (max-width:640px){
+  table.interview,table.interview tbody,table.interview tr,table.interview td{display:block}
+  table.interview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table.interview tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+  table.interview tr:last-child{border-bottom:0}
+  table.interview td{padding:0;border:0;overflow-wrap:anywhere}
+  table.interview td:first-child{font-weight:600;color:var(--ink);margin-bottom:var(--space-1)}
+  table.interview td:nth-child(3){margin-top:var(--space-2);font-size:13px;color:var(--muted)}
+  table.interview td:nth-child(3)::before{content:"Source: ";font-weight:600}
+}
+
+/* cards and grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.card{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface);min-width:0;scroll-margin-top:var(--space-6)}
+.card>:last-child{margin-bottom:0}
+.card h3,.card h4{margin-top:0}
+.card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px;white-space:nowrap}
+
+/* tabs: .tabs > button[data-tab="x"], then .tab-panel[data-tab="x"] */
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);border-bottom:1px solid var(--line-strong);margin:var(--space-6) 0 var(--space-4)}
+.tabs button{font:500 14px/1 var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+
+/* form controls for filters */
+.filter,select.filter{font:400 14px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;max-width:100%}
+
+figure{margin:var(--space-6) 0}
+figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+img{max-width:100%;height:auto}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* The share control (share.js): the Share button of the header, its panel and the link buttons. */
+.sk-has-share{position:relative;padding-right:112px}
+.sk-share{position:absolute;top:0;right:0;z-index:15}
+.sk-share.in-bar{position:relative}
+.sk-share-btn{font:500 13px/1 var(--font-sans);color:#fff;background:var(--accent-strong);border:1px solid var(--accent-strong);border-radius:var(--radius-pill);padding:7px 14px;cursor:pointer;white-space:nowrap}
+.sk-share-btn::before{content:"\2197\00a0"}
+.sk-share-btn:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+.sk-share-btn:focus-visible,.sk-share-panel button:focus-visible,.sk-part-link:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.sk-share-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(420px,calc(100vw - 32px));padding:var(--space-4);background:var(--surface);color:var(--text);border:1px solid var(--line-strong);border-radius:var(--radius-md);box-shadow:var(--shadow-pop);font:400 14px/1.4 var(--font-sans);text-align:left;letter-spacing:normal;text-transform:none}
+.sk-share-title{margin:0 0 var(--space-2);font-weight:600;color:var(--ink)}
+.sk-share-label{display:block;margin-top:var(--space-3);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.sk-share-who{margin:2px 0 var(--space-1);font-size:12px;color:var(--muted)}
+.sk-share-row{display:flex;gap:var(--space-2)}
+.sk-share-panel input{flex:1;min-width:0;width:100%;font:12.5px/1.4 var(--font-mono);padding:6px 8px;color:var(--text);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-sm)}
+.sk-share-panel button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:6px 10px;cursor:pointer}
+.sk-share-panel button:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+.sk-share-md{display:block;width:100%;margin-top:var(--space-3)}
+.sk-share-mdtext{margin-top:var(--space-2)}
+.sk-share-none,.sk-share-claude{margin:var(--space-2) 0 0;color:var(--muted)}
+.sk-share-said{margin:var(--space-2) 0 0;min-height:1.2em;font-size:13px;color:var(--accent-ink)}
+.sk-part-link{display:inline-flex;align-items:center;justify-content:center;width:1.4em;height:1.4em;margin-left:.35em;vertical-align:middle;font:500 .7em/1 var(--font-sans);color:var(--accent-strong);text-decoration:none;border-radius:var(--radius-sm);opacity:0;transition:opacity .15s}
+.sk-part-link::before{content:"#"}
+:is(h2,h3,summary):hover>.sk-part-link,.sk-part-link:focus-visible{opacity:1}
+.sk-part-link:hover{background:var(--accent-soft)}
+@media (hover:none){.sk-part-link{opacity:.6}}
+.sk-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;max-width:min(560px,calc(100vw - 32px));padding:10px 14px;background:var(--ink);color:var(--surface);border-radius:var(--radius-md);box-shadow:var(--shadow-pop);font:400 14px/1.4 var(--font-sans);opacity:0;pointer-events:none;transition:opacity .15s}
+.sk-toast.on{opacity:1;pointer-events:auto}
+.sk-toast-field{display:block;width:100%;margin-top:var(--space-2);font:12.5px/1.4 var(--font-mono);padding:6px 8px;border:0;border-radius:var(--radius-sm)}
+@media (max-width:640px){.sk-has-share{padding-right:0}.sk-has-share .sk-share{position:relative;display:flex;justify-content:flex-end;margin-bottom:var(--space-2)}}
+/* embed mode: a page in a frame of the knowledge base viewer (base.js, embed-head.js) */
+[data-sk-embed] .sk-top,[data-sk-embed] nav.toc{display:none!important}
+[data-sk-embed] .shell{grid-template-columns:minmax(0,1fr);max-width:1080px}
+@media print{.toc,.sk-top,.md-panel,.tabs,.sk-share,.sk-part-link,.sk-toast{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* Design review styles. `skillsaw review build` inlines this file after base.css. Colour comes
+   from --accent and the state colours of base.css only. */
+.dr-shell{max-width:1320px;margin:0 auto;padding-block:var(--space-8);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--space-6);align-items:start}
+.dr-main{padding:var(--space-8) var(--space-10) var(--space-8)}
+
+body:not([data-view="intro"]) .dr-head,body:not([data-view="intro"]) .dr-record{display:none}
+.dr-record h2{font-size:20px}
+
+/* the rail */
+.dr-rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - var(--space-12));overflow-y:auto;padding-right:var(--space-2)}
+.dr-rail .overline{margin:var(--space-4) 0 var(--space-1);padding:0 var(--space-3)}
+.dr-rail-title{all:unset;cursor:pointer;font-weight:700;color:var(--ink);font-size:15px;line-height:1.35;padding:var(--space-1) var(--space-3)}
+.dr-rail-title:focus-visible{box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+.dr-count{font-size:13px;color:var(--muted);margin:0 0 var(--space-2);padding:0 var(--space-3)}
+.dr-rail-step{display:flex;gap:var(--space-2);align-items:flex-start;text-align:left;font:400 14px/1.35 var(--font-sans);color:var(--text);background:none;border:0;border-radius:var(--radius-sm);padding:7px var(--space-3);cursor:pointer}
+.dr-rail-step:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.dr-rail-step[aria-current="step"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.dr-rail-sum{margin-top:var(--space-3);border-top:1px solid var(--line);border-radius:0;padding-top:var(--space-3);font-weight:600}
+.dr-dot{flex:none;width:10px;height:10px;margin-top:4px;border-radius:50%;border:2px solid var(--line-strong);background:var(--surface)}
+.dr-dot.part{border-color:var(--warn);background:var(--warn-bg)}
+.dr-dot.done{border-color:var(--accent);background:var(--accent)}
+
+/* a step */
+.dr-crumbs{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-2)}
+.dr-menu{display:none;font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer}
+.dr-title{border:0;padding:0;margin:0 0 var(--space-2);font-size:26px}
+.dr-prompt{font-size:18px;color:var(--ink);margin-bottom:var(--space-1)}
+.dr-small{font-size:13px;color:var(--muted);margin:0 0 var(--space-3)}
+kbd{font:600 11px/1 var(--font-mono);border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:var(--radius-sm);padding:2px 5px;background:var(--surface-2);color:var(--muted)}
+kbd:empty{display:none}
+.dr-seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-2) 0 var(--space-3)}
+.dr-seg button{font:500 14px/1 var(--font-sans);color:var(--text);background:none;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;display:inline-flex;gap:var(--space-2);align-items:center}
+.dr-seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent-ink);box-shadow:var(--shadow-subtle);font-weight:600}
+.dr-variant{position:relative;margin:0 0 var(--space-4)}
+.dr-flag-variant{display:inline-block;font:600 12px/1.5 var(--font-sans);letter-spacing:.04em;text-transform:uppercase;padding:2px 10px;border-radius:var(--radius-sm) var(--radius-sm) 0 0;background:var(--line);color:var(--muted)}
+.dr-flag-variant.proposed,.dr-flag-variant.proposal{background:var(--accent);color:var(--surface)}
+.dr-flag-variant.A,.dr-flag-variant.B,.dr-flag-variant.C,.dr-flag-variant.D{background:var(--accent-soft);color:var(--accent-ink)}
+.dr-stage{border:1px solid var(--line-strong);border-radius:0 var(--radius-md) var(--radius-md) var(--radius-md);background:var(--surface-2);overflow:hidden}
+.dr-frame{position:relative}
+.dr-scale{transform-origin:0 0;position:absolute;top:0;left:0}
+.dr-scale iframe{display:block;border:0;background:var(--surface)}
+.dr-open{display:inline-block;font-size:13px;margin-top:var(--space-2)}
+.dr-texts{margin:var(--space-3) 0;padding-left:var(--space-6)}
+.dr-image img{display:block;margin:0 auto;max-height:80vh}
+.dr-text{padding:var(--space-6);font-size:17px;color:var(--ink)}
+.dr-text p:last-child{margin-bottom:0}
+.dr-code pre{margin:0;border:0;border-radius:0}
+.dr-code .dr-small{padding:var(--space-2) var(--space-4) 0}
+.dr-empty{padding:var(--space-6);color:var(--muted)}
+.dr-why{border-left:4px solid var(--accent);background:var(--surface-2);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:0 0 var(--space-4);font-size:15px}
+.dr-evidence{list-style:none;padding:0;margin:var(--space-2) 0 0;display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.dr-evidence li{margin:0}
+
+/* the answer */
+.dr-answer{border-top:1px solid var(--line);padding-top:var(--space-4)}
+.dr-choices{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-bottom:var(--space-3)}
+.dr-choices>.dr-small{flex-basis:100%;margin:0}
+.dr-choices button,.dr-nav button,.dr-go,.dr-danger,.dr-rank button{font:500 15px/1 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:11px 14px;cursor:pointer;display:inline-flex;gap:var(--space-2);align-items:center;min-height:44px}
+.dr-choices button:hover,.dr-nav button:hover{border-color:var(--accent-line)}
+.dr-choices button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.dr-choices button[aria-pressed="true"] kbd{background:transparent;color:inherit;border-color:currentColor}
+button.dr-go,.dr-nav button.dr-go{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button.dr-go:hover,.dr-nav button.dr-go:hover{background:var(--accent-strong)}
+.dr-danger{color:var(--bad);border-color:var(--bad)}
+.dr-note label{display:block;font-weight:600;font-size:14px;color:var(--ink);margin-bottom:var(--space-1)}
+.dr-note textarea{width:100%;font:400 15px/1.45 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:10px 12px;resize:vertical}
+.dr-note.needed textarea{border-color:var(--warn)}
+.dr-note textarea:focus-visible,.dr-who .filter:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dr-warn{color:var(--warn);font-size:14px;margin:var(--space-1) 0 0}
+.dr-rank{padding-left:var(--space-6)}
+.dr-rank li{display:flex;align-items:center;gap:var(--space-2)}
+.dr-rank li span{flex:1}
+.dr-rank button{padding:6px 12px;min-height:36px}
+.dr-nav{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);margin-top:var(--space-6);padding-top:var(--space-4);border-top:1px solid var(--line)}
+.dr-nav .dr-small{margin:0;text-align:center}
+
+/* the intro */
+.dr-intro{margin-top:var(--space-6)}
+.dr-facts{display:grid;grid-template-columns:160px minmax(0,1fr);gap:var(--space-2) var(--space-4);margin:0 0 var(--space-6)}
+.dr-facts dt{font-weight:600;color:var(--ink)}
+.dr-facts dd{margin:0}
+.dr-who{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:end;padding:var(--space-4);border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface-2)}
+.dr-who label{display:flex;flex-direction:column;gap:var(--space-1);font-weight:600;font-size:14px;color:var(--ink)}
+.dr-who p{margin:0;flex-basis:100%}
+.dr-owner h2{font-size:20px}
+
+/* the results */
+.dr-result{margin:0 0 var(--space-4)}
+.dr-result.split{border-color:var(--warn)}
+.dr-result h3{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin:0 0 var(--space-1)}
+.dr-flag{font:600 12px/1.5 var(--font-sans);background:var(--warn-bg);color:var(--warn);border-radius:var(--radius-pill);padding:1px 10px}
+.dr-bars{display:grid;gap:var(--space-1);margin:var(--space-3) 0}
+.dr-bar{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 32px;gap:var(--space-3);align-items:center;font-size:14px}
+.dr-bar i{height:10px;border-radius:var(--radius-pill);background:linear-gradient(to right,var(--accent-line) var(--w),var(--line) var(--w))}
+.dr-bar.top i{background:linear-gradient(to right,var(--accent) var(--w),var(--line) var(--w))}
+.dr-bar b{text-align:right;font-variant-numeric:tabular-nums}
+.dr-notes h4{margin:var(--space-3) 0 var(--space-1)}
+.dr-notes ul{margin:0;padding-left:var(--space-6)}
+.dr-each select{margin:var(--space-2) 0}
+
+/* a phone: the rail becomes a menu */
+@media (max-width:760px){
+  .dr-shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-3)}
+  .dr-main{padding:var(--space-4)}
+  .dr-rail{display:none}
+  .dr-menu{display:inline-flex}
+  body.dr-menu-open .dr-rail{display:flex;position:fixed;inset:0 0 0 auto;width:min(320px,86vw);max-height:none;z-index:10;background:var(--surface);box-shadow:var(--shadow-pop);padding:var(--space-4)}
+  .dr-title{font-size:22px}
+  .dr-facts{grid-template-columns:minmax(0,1fr)}
+  .dr-facts dd{margin-bottom:var(--space-2)}
+  .dr-bar{grid-template-columns:minmax(0,1fr) 32px}
+  .dr-bar i{grid-column:1/-1;grid-row:2}
+  .dr-nav .dr-small{display:none}
+  .dr-wide{display:none}
+}
+@media print{.dr-rail,.dr-menu{display:none}.dr-shell{display:block}}
+</style><!-- /skillsaw:style -->
+</head>
+<body class="dr" data-view="intro"><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46#group-not-placed">Not placed</a></li><li><span aria-current="page">Model builder design</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"design-review/2026-12-08-model-builder-design","kb":"https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46","groups":[{"title":"Not placed","projects":[{"title":"Truss: a control plane for constraints, rules and pipelines","href":"https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46#p-one-pager-2026-12-07-truss-control-plane","docs":[{"key":"one-pager/2026-12-07-truss-control-plane","label":"One-pager","title":"Truss: a control plane for constraints, rules and pipelines","href":"https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg"},{"key":"prd/2026-12-08-truss","label":"PRD","title":"Truss","href":"../../prd/2026-12-08-truss/index.html"}]},{"title":"Model builder design","href":"https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46#p-design-review-2026-12-08-model-builder-design","docs":[{"key":"design-review/2026-12-08-model-builder-design","label":"Design review","title":"Model builder design","href":"#"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"design-review/2026-12-08-model-builder-design","title":"Model builder design","links":[]}</script><!-- /skillsaw:crumbs -->
+<!-- `skillsaw review build` writes this page from review.json and responses.json. Do not edit it: edit review.json, then build. -->
+<div class="dr-shell">
+<aside class="dr-rail" id="rail" aria-label="Steps"></aside>
+<main class="sheet dr-main">
+<header class="dr-head">
+  <div class="overline">Design review</div>
+  <h1>Model builder design</h1>
+  <p class="lead">Pick the model builder layout that ships in release step 3 of Truss.</p>
+  <dl class="meta">
+  <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+  <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+  <div><dt>Deadline</dt><dd data-meta="deadline">None</dd></div>
+  <div><dt>Round</dt><dd data-meta="round">1</dd></div>
+  <div><dt>PRD</dt><dd data-meta="prd">None</dd></div>
+  <div><dt>One-pager</dt><dd data-meta="one-pager"><a href="https://github.com/joegaudet/truss/blob/docs/joe/truss-prd/docs/one-pagers/2026-12-07-truss-control-plane/index.html">2026-12-07-truss-control-plane</a></dd></div>
+  </dl>
+</header>
+<div id="app" class="dr-app"><noscript><p class="callout warn">This review needs JavaScript. Open the page in a browser with JavaScript, or answer with Claude Code: <code>/skillsaw:design-review respond &lt;this folder&gt;</code>.</p></noscript></div>
+<section id="interview" class="dr-record">
+  <h2>Interview record</h2>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+<tr><td>What must this review decide, in one sentence?</td><td>The model builder layout that ships in release step 3.</td><td>User (2026-12-08)</td></tr>
+<tr><td>Which choices go into the review?</td><td>The three model builder designs of tab 1 of the one-pager, and whether to ship one or one for each kind of user.</td><td>One-pager</td></tr>
+<tr><td>Do you approve this list of steps?</td><td>Not asked yet.</td><td>Assumption: the owner approves the steps before the review opens.</td></tr>
+<tr><td>Which URL opens the repo files for a reviewer?</td><td>https://github.com/joegaudet/truss/blob/docs/joe/truss-prd/</td><td>Code (git remote and branch)</td></tr>
+<tr><td>Is there a deadline?</td><td>No deadline. The owner closes the review.</td><td>Assumption: the recommended option.</td></tr>
+<tr><td>Who sees the answers while the review is open?</td><td>Each reviewer sees only their own answers. The owner sees who answered and how far.</td><td>Assumption: the recommended option.</td></tr>
+<tr><td>How do the reviewers get the review?</td><td>Not decided. Nothing is published in this session.</td><td>User</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="changelog" class="dr-record">
+  <h2>Changes</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody>
+<tr><td>2026-12-08</td><td>Joe Gaudet (agent)</td><td>Drafted the review.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<p class="foot dr-record">Built by skillsaw from review.json.</p>
+</main>
+</div>
+<script type="application/json" id="review-data">{"id":"2026-12-08-model-builder-design","review":{"title":"Model builder design","purpose":"Pick the model builder layout that ships in release step 3 of Truss.","owner":"Joe Gaudet","status":"draft","links":{"onePager":"docs/one-pagers/2026-12-07-truss-control-plane"},"rounds":[],"steps":[{"id":"screen-models","section":"Screens","type":"compare","title":"Model builder layout","prompt":"Which layout do you choose for the model builder?","reason":"A, the Benchdog layout, is a list of rules by priority and a solve panel. It is dense and fast for planners, but it shows no code. B, the Kiln layout, has a tree, a canvas that is visual or TypeScript, an inspector and a solve console. It is for developers, but it has the most parts to build. C, the Lumberyard layout, shows the model as a document of plain sentences with comments in the margin. It is for business owners, but large models make long documents.","evidence":[{"ref":"One-pager: models","href":"https://github.com/joegaudet/truss/blob/docs/joe/truss-prd/docs/one-pagers/2026-12-07-truss-control-plane/index.html#examples"}],"variants":[{"key":"A","label":"A: Rule list and solve panel (Benchdog)","stage":{"kind":"mockup","src":"stages/screen-models-a.html"}},{"key":"B","label":"B: Tree, canvas and inspector (Kiln)","stage":{"kind":"mockup","src":"stages/screen-models-b.html"}},{"key":"C","label":"C: Document with comments (Lumberyard)","stage":{"kind":"mockup","src":"stages/screen-models-c.html"}}],"source":{"onePager":"models"}},{"id":"one-or-each","section":"Screens","type":"pick","title":"One layout or one for each user","prompt":"Does step 3 ship one layout, or one layout for each kind of user?","reason":"One layout is less work in step 3. One layout for each kind of user (planners, developers, business owners) fits each group, but step 3 builds and tests three screens.","choices":["One layout for all users","One layout for each kind of user"],"evidence":[{"ref":"One-pager: UI examples","href":"https://github.com/joegaudet/truss/blob/docs/joe/truss-prd/docs/one-pagers/2026-12-07-truss-control-plane/index.html#examples"}],"source":{"onePager":"models"},"variants":[]}],"interview":[{"question":"What must this review decide, in one sentence?","answer":"The model builder layout that ships in release step 3.","source":"User (2026-12-08)"},{"question":"Which choices go into the review?","answer":"The three model builder designs of tab 1 of the one-pager, and whether to ship one or one for each kind of user.","source":"One-pager"},{"question":"Do you approve this list of steps?","answer":"Not asked yet.","source":"Assumption: the owner approves the steps before the review opens."},{"question":"Which URL opens the repo files for a reviewer?","answer":"https://github.com/joegaudet/truss/blob/docs/joe/truss-prd/","source":"Code (git remote and branch)"},{"question":"Is there a deadline?","answer":"No deadline. The owner closes the review.","source":"Assumption: the recommended option."},{"question":"Who sees the answers while the review is open?","answer":"Each reviewer sees only their own answers. The owner sees who answered and how far.","source":"Assumption: the recommended option."},{"question":"How do the reviewers get the review?","answer":"Not decided. Nothing is published in this session.","source":"User"}],"changelog":[{"date":"2026-12-08","author":"Joe Gaudet (agent)","change":"Drafted the review."}],"context":"Truss is a control plane for constraints, rules and step pipelines on OR-Tools CP-SAT. The model builder is the first screen of release step 3. People see a model, change its rules and solve it in one place.","repoUrl":"https://github.com/joegaudet/truss/blob/docs/joe/truss-prd/"},"round":1,"active":["screen-models","one-or-each"],"since":{"screen-models":0,"one-or-each":0},"responses":null}</script>
+<!-- skillsaw:script --><script>
+window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-label=\"Truss\">\u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"#0e7490\"/>\u003cg fill=\"none\" stroke=\"#ecfeff\" stroke-width=\"3.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\u003cpath d=\"M10 44h44L32 18Z\"/>\u003cpath d=\"M21 44l11-26 11 26M21 44l11-11 11 11\"/>\u003c/g>\u003cg fill=\"#ecfeff\">\u003ccircle cx=\"10\" cy=\"44\" r=\"3.5\"/>\u003ccircle cx=\"54\" cy=\"44\" r=\"3.5\"/>\u003ccircle cx=\"32\" cy=\"18\" r=\"3.5\"/>\u003ccircle cx=\"32\" cy=\"33\" r=\"3\"/>\u003c/g>\u003c/svg>\u003c/span>\u003cspan class=\"brand-name\">Truss\u003c/span>","name":"Truss"}</script>
+<script>
+// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
+// It adds the top bar (logo, crumbs, search, the Markdown button, light / dark toggle), the
+// Markdown of the page, the tree or contents rail and the tabs. In a frame of the knowledge base
+// viewer (?kb=1), embed mode hides the top bar and the contents, and talks to the viewer.
+// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+(() => {
+  const root = document.documentElement;
+  const data = window.SKILLSAW || {};
+
+  // ---------- theme ----------
+  const KEY = 'skillsaw-theme';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const setTheme = (t) => {
+    if (t === 'dark' || t === 'light') root.dataset.theme = t;
+    else delete root.dataset.theme;
+  };
+  // Embed mode: the page is in a frame of the knowledge base viewer. embed-head.js marks it in the
+  // head. The viewer owns the theme, so a stored theme does not apply.
+  const query = new URLSearchParams(location.search);
+  const embed = query.get('kb') === '1' && window.parent !== window;
+  if (embed) {
+    root.setAttribute('data-sk-embed', '');
+    setTheme(query.get('theme'));
+  } else {
+    try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+  }
+  // A message to the viewer. An opaque origin (a sandbox, a file) cannot name itself as the target.
+  const opaque = location.origin === 'null' || location.protocol === 'file:';
+  const tell = (msg) => parent.postMessage(Object.assign({ skillsawKb: 1 }, msg), opaque ? '*' : location.origin);
+
+  function themeButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    const label = () => {
+      btn.textContent = isDark() ? '☀ Light' : '☾ Dark';
+      btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: next }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
+    return btn;
+  }
+
+  // ---------- Markdown ----------
+  // The page as Markdown, for an LLM. markdown.js (window.SkillsawMarkdown) turns a plain tree into
+  // the text; this part makes the tree from the live page, so the text has what a script drew.
+  // A kind script gives its own Markdown for an element, for example a view that shows one step:
+  //   SKILLSAW.markdownFor('#app', (el) => '## Steps\n\n…')
+  const own = [];
+  data.markdownFor = (selector, fn) => own.push({ selector, fn });
+
+  // The text of a ::before or ::after: only quoted strings, not counter() or attr().
+  function pseudoText(el, which) {
+    const v = getComputedStyle(el, which).content;
+    if (!v || v === 'none' || v === 'normal') return '';
+    return [...v.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replace(/\\(.)/g, '$1')).join('');
+  }
+
+  function mdTree(el, inPre) {
+    const node = { tag: el.localName, attrs: {}, children: [] };
+    for (const a of el.attributes) node.attrs[a.name] = a.value;
+    if (node.attrs['data-md'] === 'skip') return node;
+    for (const o of own) {
+      if (!el.matches(o.selector)) continue;
+      try {
+        return { tag: '#md', attrs: {}, children: [String(o.fn(el) || '')] };
+      } catch (e) {
+        console.error('skillsaw: the Markdown of ' + o.selector + ' failed', e);
+      }
+    }
+    // A chart or a rendered diagram: only its label. A diagram keeps its Mermaid source elsewhere.
+    if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') {
+      const title = el.querySelector(':scope > title');
+      if (!node.attrs['aria-label'] && title) node.attrs['aria-label'] = title.textContent;
+      return node;
+    }
+    const style = getComputedStyle(el);
+    if (style.display !== 'none') node.attrs['#display'] = style.display;
+    // An inline badge with a side margin, such as the id of a requirement, has no space in the HTML.
+    if (/^inline/.test(style.display)) {
+      const left = parseFloat(style.marginLeft) > 0;
+      const right = parseFloat(style.marginRight) > 0;
+      if (left || right) node.attrs['#space'] = left && right ? 'both' : left ? 'before' : 'after';
+    }
+    const pre = inPre || node.tag === 'pre';
+    const before = pre ? '' : pseudoText(el, '::before');
+    const after = pre ? '' : pseudoText(el, '::after');
+    if (before) node.children.push({ tag: '#before', attrs: {}, children: [before] });
+    for (const c of el.childNodes) {
+      if (c.nodeType === 3) node.children.push(c.data);
+      else if (c.nodeType === 1) node.children.push(mdTree(c, pre));
+    }
+    if (after) node.children.push({ tag: '#after', attrs: {}, children: [after] });
+    return node;
+  }
+
+  function pageMarkdown(sheet) {
+    return window.SkillsawMarkdown ? window.SkillsawMarkdown.toMarkdown(mdTree(sheet, false)) : '';
+  }
+
+  // The file name: the folder of an index.html, else the name of the file, else the title.
+  function mdName() {
+    const clean = (text) => text.replace(/\.html?$/i, '').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '');
+    let parts = [];
+    try { parts = decodeURIComponent(location.pathname).split('/').filter(Boolean); } catch (e) {}
+    let name = parts.pop() || '';
+    // A path with no HTML file, such as a published page, has no useful name: the title is used.
+    if (/^index(\.inline)?\.html?$/i.test(name)) name = parts.pop() || '';
+    else if (!/\.html?$/i.test(name)) name = '';
+    return (clean(name) || clean(document.title).toLowerCase() || 'page') + '.md';
+  }
+
+  function markdownView(sheet) {
+    if (!window.SkillsawMarkdown) return null;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'md-toggle';
+    btn.textContent = 'Markdown';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'skillsaw-markdown');
+    const panel = document.createElement('div');
+    panel.className = 'md-panel';
+    panel.id = 'skillsaw-markdown';
+    panel.dataset.md = 'skip';
+    panel.hidden = true;
+    panel.innerHTML =
+      '<div class="md-bar"><p>The text of this page as Markdown, for an LLM. Each diagram is its Mermaid source.</p>' +
+      '<span class="md-actions"><button type="button" data-act="copy">Copy</button>' +
+      '<button type="button" data-act="save">Download .md</button>' +
+      '<span class="md-said" role="status"></span></span></div>' +
+      '<pre class="md-text" tabindex="0" aria-label="Markdown of this page"><code></code></pre>';
+    const code = panel.querySelector('code');
+    const said = panel.querySelector('.md-said');
+    // The page can change after it loads (a diagram state, a filter), so each use makes the text again.
+    const fresh = () => (code.textContent = pageMarkdown(sheet));
+    let quiet = 0;
+    const say = (text) => {
+      said.textContent = text;
+      clearTimeout(quiet);
+      quiet = setTimeout(() => (said.textContent = ''), 4000);
+    };
+    btn.addEventListener('click', () => {
+      const open = panel.hidden;
+      if (open) fresh();
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    panel.querySelector('[data-act="copy"]').addEventListener('click', async () => {
+      const text = fresh();
+      try {
+        await navigator.clipboard.writeText(text);
+        say('Copied.');
+      } catch (e) {
+        // No clipboard access (an old browser, or a frame with no permission): select the text.
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        say('Press Ctrl+C or ⌘C to copy the selected text.');
+      }
+    });
+    // On claude.ai a page cannot start a download: the viewer saves the file for the page with the
+    // `downloads` capability, which the page has when it is published with it. In a viewer with no
+    // capability, the button is hidden: Copy still works.
+    const save = panel.querySelector('[data-act="save"]');
+    const viewer = () => !!(window.claude && typeof window.claude.use === 'function');
+    let downloads; // undefined: not asked; null: the viewer cannot save; else the capability
+    const ask = () => {
+      if (!viewer() || downloads !== undefined) return;
+      downloads = null;
+      save.hidden = true;
+      Promise.resolve(window.claude.use('downloads')).then((d) => {
+        downloads = d || null;
+        save.hidden = !downloads;
+      }, () => {});
+    };
+    // In the viewer, the viewer saves the file and says the result: the page asks for nothing.
+    if (!embed) {
+      ask();
+      btn.addEventListener('click', ask);
+    }
+    save.addEventListener('click', () => {
+      if (embed) return tell({ type: 'save', filename: mdName(), data: fresh() });
+      if (downloads) {
+        downloads.save({ filename: mdName(), data: fresh() }).then(
+          () => say('Saved.'),
+          (e) => say(e && e.code === 'declined' ? 'Not saved.' : 'This view cannot save the file. Use Copy.'),
+        );
+        return;
+      }
+      if (viewer()) return say('This view cannot save the file. Use Copy.');
+      const url = URL.createObjectURL(new Blob([fresh()], { type: 'text/markdown' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = mdName();
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    return { btn, panel, say };
+  }
+
+  let mdView = null; // { btn, panel, say } of the Markdown view, for embed mode
+
+  // ---------- the frame: one top bar and the tree of pages ----------
+  // `tree build` writes the crumbs and the tree (script.sk-nav) into each page. With them, the
+  // top bar has the logo, the crumbs, a search of the tree and the theme button, and nav.toc has
+  // the tree with the sections of this page under it. With no tree, nav.toc lists the sections.
+  const navData = (() => {
+    const el = document.querySelector('script.sk-nav');
+    try { return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; }
+  })();
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  };
+
+  function topBar() {
+    if (document.querySelector('.sk-top')) return null;
+    const bar = make('header', 'sk-top');
+    // data.brand is built by the CLI from the livery; the logo SVG is sanitised there.
+    const brand = document.createElement('template');
+    brand.innerHTML = data.brand || '';
+    const mark = brand.content.querySelector('.brand-mark');
+    const home = (cls) => {
+      const el = make(navData ? 'a' : 'span', cls);
+      if (navData) el.href = navData.kb;
+      return el;
+    };
+    if (mark) {
+      const logo = home('brand-logo');
+      logo.append(mark);
+      if (navData) logo.setAttribute('aria-label', (data.name || 'Knowledge base') + ': knowledge base');
+      bar.append(logo);
+    }
+    // The wordmark, with the crumbs on a line under it. With no crumbs, it is centred on the mark.
+    const id = make('div', 'sk-id');
+    if (data.name) id.append(Object.assign(home('sk-wordmark'), { textContent: data.name }));
+    const crumbs = document.querySelector('nav.sk-crumbs');
+    if (crumbs && crumbs.querySelector('li')) id.append(crumbs);
+    else if (crumbs) crumbs.remove();
+    if (id.children.length) bar.append(id);
+    const tools = make('div', 'sk-tools');
+    let search = null;
+    if (navData) {
+      search = make('input');
+      search.type = 'search';
+      search.placeholder = 'Search pages';
+      search.setAttribute('aria-label', 'Search pages');
+      tools.append(search);
+    }
+    // The Markdown view of main.sheet: its button is in the top bar, its panel at the top of the sheet.
+    const sheet = document.querySelector('main.sheet');
+    const md = sheet ? markdownView(sheet) : null;
+    mdView = md;
+    if (md) tools.append(md.btn);
+    tools.append(themeButton());
+    bar.append(tools);
+    document.body.prepend(bar);
+    if (md) sheet.prepend(md.panel);
+    return search;
+  }
+
+  function sectionLinks() {
+    const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
+    return heads.map((h) => { const a = make('a', '', h.textContent); a.href = '#' + h.parentElement.id; return { a, h }; });
+  }
+
+  function railSpy(pairs) {
+    if (!pairs.length || !('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = pairs.findIndex((p) => seen.has(p.h.parentElement));
+      pairs.forEach((p, i) => p.a.classList.toggle('on', i === first));
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    pairs.forEach((p) => io.observe(p.h.parentElement));
+  }
+
+  function tree(nav, search) {
+    const onKb = navData.here === 'tree';
+    const pairs = onKb ? [] : sectionLinks();
+    const list = make('ul', 'sk-tree');
+    for (const g of navData.groups) {
+      const gi = make('li', 'sk-group');
+      const head = make('div', 'sk-group-title', g.title);
+      const projects = make('ul');
+      for (const p of g.projects) {
+        const pi = make('li', 'sk-project');
+        const pa = make('a', 'sk-project-link', p.title);
+        pa.href = p.href;
+        pi.dataset.text = p.title.toLowerCase();
+        const docs = make('ul');
+        for (const d of p.docs) {
+          const di = make('li', 'sk-doc');
+          di.dataset.text = (d.label + ' ' + d.title).toLowerCase();
+          const da = make('a');
+          da.href = d.href;
+          da.append(make('b', '', d.label), document.createTextNode(d.title));
+          di.append(da);
+          if (d.key === navData.here) {
+            da.setAttribute('aria-current', 'page');
+            if (pairs.length) {
+              const secs = make('div', 'sk-sections');
+              pairs.forEach((x) => secs.append(x.a));
+              di.append(secs);
+            }
+          }
+          docs.append(di);
+        }
+        pi.append(pa, docs);
+        projects.append(pi);
+      }
+      gi.append(head, projects);
+      list.append(gi);
+    }
+    const more = make('li', 'sk-group');
+    const feed = make('a', 'sk-project-link', "What's new");
+    feed.href = (onKb ? '' : navData.kb) + '#whats-new';
+    more.append(feed);
+    list.append(more);
+    nav.append(list);
+    railSpy(pairs);
+    if (!search) return;
+    search.addEventListener('input', () => {
+      const t = search.value.trim().toLowerCase();
+      for (const p of nav.querySelectorAll('li.sk-project')) {
+        let any = false;
+        for (const d of p.querySelectorAll('li.sk-doc')) {
+          d.hidden = Boolean(t) && !d.dataset.text.includes(t) && !p.dataset.text.includes(t);
+          if (!d.hidden) any = true;
+        }
+        p.hidden = Boolean(t) && !any && !p.dataset.text.includes(t);
+      }
+      for (const g of nav.querySelectorAll('li.sk-group')) {
+        const ps = g.querySelectorAll('li.sk-project');
+        if (ps.length) g.hidden = ![...ps].some((p) => !p.hidden);
+      }
+    });
+  }
+
+  function contents(search) {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    if (navData) return tree(nav, search);
+    const pairs = sectionLinks();
+    if (!pairs.length) return;
+    nav.append(make('div', 'overline', 'Contents'));
+    pairs.forEach((p) => nav.append(p.a));
+    railSpy(pairs);
+  }
+
+  // ---------- tabs ----------
+  // <div class="tabs" data-group="g"><button data-tab="a">A</button>…</div>
+  // <div class="tab-panel" data-group="g" data-tab="a">…</div>
+  function tabs() {
+    document.querySelectorAll('.tabs').forEach((bar) => {
+      const group = bar.dataset.group || '';
+      const buttons = [...bar.querySelectorAll('button[data-tab]')];
+      const panels = [...document.querySelectorAll('.tab-panel')].filter((p) => (p.dataset.group || '') === group);
+      bar.setAttribute('role', 'tablist');
+      const show = (name) => {
+        buttons.forEach((b) => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+      const start = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      if (start) show(start.dataset.tab);
+    });
+  }
+
+  // ---------- embed mode: the page side of the knowledge base viewer ----------
+  // Each message has skillsawKb: 1. To the viewer: ready, nav, at, open, md and save. From the
+  // viewer: theme, go, share, markdown and said. A message counts only when it comes from the
+  // parent window, and from the origin of the page when that origin is not opaque.
+  const decode = (text) => { try { return decodeURIComponent(text); } catch (e) { return text; } };
+  const heads = () => [...document.querySelectorAll('main.sheet section[id] > h2')];
+  let quiet = false; // true while the page changes its hash for the viewer
+
+  // The section in view, for the tree of the viewer.
+  function spy() {
+    const list = heads().map((h) => h.parentElement);
+    if (!list.length || !('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    let last = '';
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = list.find((s) => seen.has(s));
+      const id = first ? first.id : last;
+      if (id !== last) tell({ type: 'at', id: (last = id) });
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    list.forEach((s) => io.observe(s));
+  }
+
+  function onMessage(e) {
+    if (e.source !== parent || (!opaque && e.origin !== location.origin)) return;
+    const d = e.data;
+    if (!d || typeof d !== 'object' || d.skillsawKb !== 1) return;
+    if (d.theme === '' || d.theme === 'dark' || d.theme === 'light') {
+      setTheme(d.theme);
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: isDark() ? 'dark' : 'light' }));
+    }
+    if (typeof d.go === 'string') {
+      // The hash of the page follows the viewer, so a script that reads the hash (the panes of the
+      // knowledge base page) shows the part. The viewer knows of the change: no nav goes back.
+      if (decode(location.hash.slice(1)) !== d.go) {
+        history.replaceState(history.state, '', d.go ? '#' + encodeURIComponent(d.go) : location.pathname + location.search);
+        quiet = true;
+        dispatchEvent(new HashChangeEvent('hashchange'));
+        quiet = false;
+      }
+      const el = d.go && document.getElementById(d.go);
+      const fold = el && el.closest('details');
+      if (fold) fold.open = true;
+      if (el) el.scrollIntoView({ block: 'start' });
+      else if (!d.go) scrollTo(0, 0);
+    }
+    if (d.share && typeof d.share === 'object' && window.SkillsawShare) window.SkillsawShare.render(d.share);
+    if (d.markdown === true && mdView) {
+      mdView.btn.click();
+      const open = mdView.btn.getAttribute('aria-expanded') === 'true';
+      tell({ type: 'md', open });
+      if (open) scrollTo(0, 0);
+    }
+    if (typeof d.said === 'string' && mdView) mdView.say(d.said);
+  }
+
+  // A link to another page goes to the viewer, which swaps the page. A link to another site opens
+  // in a new tab from the viewer: a page cannot leave the frame. A link to a part of this page also
+  // goes to the viewer: the viewer adds the history entry and sends go, so Back takes one press.
+  function onClick(e) {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.hasAttribute('download')) return;
+    let url;
+    try { url = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+    if (/^https?:$/.test(url.protocol) && url.origin !== location.origin) {
+      e.preventDefault();
+      tell({ type: 'open', href: url.href });
+      return;
+    }
+    if (url.protocol !== location.protocol) return;
+    if (url.pathname === location.pathname && a.classList.contains('sk-part-link')) return; // share.js
+    if (url.pathname !== location.pathname && !/(\.html?|\/)$/i.test(url.pathname)) return; // a file, such as an image
+    e.preventDefault();
+    tell({ type: 'nav', path: decode(url.pathname), part: decode(url.hash.slice(1)) });
+  }
+
+  function embedMode() {
+    addEventListener('message', onMessage);
+    document.addEventListener('click', onClick, true);
+    addEventListener('hashchange', () => {
+      if (!quiet) tell({ type: 'nav', path: decode(location.pathname), part: decode(location.hash.slice(1)) });
+    });
+    // Ready when the fonts are in, so the viewer can show the page at once with no reflow.
+    const send = () => {
+      tell({ type: 'ready', path: decode(location.pathname), part: decode(location.hash.slice(1)),
+        title: document.title, sections: heads().map((h) => ({ id: h.parentElement.id, text: h.textContent.trim() })) });
+      spy();
+    };
+    const fonts = document.fonts && document.fonts.ready;
+    Promise.race([fonts || Promise.resolve(), new Promise((r) => setTimeout(r, 800))]).then(() => setTimeout(send, 0));
+  }
+
+  // In embed mode the top bar is there but hidden: the viewer uses its Markdown view.
+  const start = () => {
+    const search = topBar();
+    if (embed) embedMode();
+    else contents(search);
+    tabs();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<script>
+// Generated from src/markdown/core.ts by scripts/markdown-core.mjs. Do not edit.
+window.SkillsawMarkdown = (() => {
+const tagSet = (list) => new Set(list.split(' '));
+const BLOCK = tagSet('address article aside blockquote details div dl fieldset figcaption figure footer form header hgroup hr main nav ol p pre section summary table ul h1 h2 h3 h4 h5 h6 #md');
+const STRUCTURE = tagSet('dl figure hr ol pre table ul h1 h2 h3 h4 h5 h6 #md');
+const SKIP = tagSet('canvas dialog head input link meta noscript option select source style template textarea title track');
+const BLOCK_DISPLAY = /^(block|flex|grid|list-item|table|flow-root)$/;
+const BOX_DISPLAY = /(^|-)(flex|grid)$/;
+const PHRASING = tagSet('a abbr b cite code data del dfn em i img ins kbd mark q s samp small span strong sub sup svg time u var');
+const BR = '\u2028';
+const FORM_CONTROL = tagSet('input select textarea');
+const PSEUDO = tagSet('#before #after');
+const OWN_LINE = /^(?:[-*+] |\d+\. |#|```|~~~|\||>)/;
+const elements = (n) => n.children.filter((c) => typeof c !== 'string');
+function descendants(n) {
+return elements(n).flatMap(c => [c, ...descendants(c)]);
+}
+const classes = (n) => (n.attrs.class ?? '').split(/\s+/).filter(Boolean);
+const hasClass = (n, cls) => classes(n).includes(cls);
+function textOf(n) {
+return typeof n === 'string' ? n : n.children.map(textOf).join('');
+}
+const isMermaid = (n) => n.tag === 'script' && n.attrs.type === 'text/x-mermaid';
+function skipped(n) {
+if (SKIP.has(n.tag) || n.attrs['data-md'] === 'skip' || n.attrs['aria-hidden'] === 'true')
+return true;
+if (n.attrs.hidden !== undefined && !hasClass(n, 'tab-panel'))
+return true;
+if (n.tag === 'script')
+return !isMermaid(n);
+if (n.tag === 'nav' && hasClass(n, 'toc'))
+return true;
+if (n.tag === 'label')
+return descendants(n).some(d => FORM_CONTROL.has(d.tag));
+if (n.tag === 'button')
+return !descendants(n).some(d => d.tag === 'img');
+return false;
+}
+function isBlock(n) {
+if (STRUCTURE.has(n.tag) || isMermaid(n))
+return true;
+const display = n.attrs['#display'];
+if (display)
+return BLOCK_DISPLAY.test(display);
+return BLOCK.has(n.tag);
+}
+function escapeText(text) {
+return text
+.replace(/[\\`*]/g, '\\$&')
+.replace(/(^|[^\p{L}\p{N}])_|_(?=[^\p{L}\p{N}]|$)/gu, (m) => m.replace('_', '\\_'))
+.replace(/<(?=[a-zA-Z/!?])/g, '\\<');
+}
+function escapeStart(line) {
+return line
+.replace(/^(\s*)(#{1,6}(?=\s|$)|>|[-+*](?=\s|$))/, '$1\\$2')
+.replace(/^(\s*\d+)([.)])(?=\s|$)/, '$1\\$2');
+}
+const collapse = (text) => text.replace(/[ \t\n\r\f]+/g, ' ');
+function fenceFor(text, min) {
+const longest = Math.max(0, ...[...text.matchAll(/`+/g)].map(m => m[0].length));
+return '`'.repeat(Math.max(min, longest + 1));
+}
+function codeSpan(text) {
+const body = collapse(text).trim();
+if (!body)
+return '';
+const fence = fenceFor(body, 1);
+const pad = body.startsWith('`') || body.endsWith('`') ? ' ' : '';
+return `${fence}${pad}${body}${pad}${fence}`;
+}
+function wrap(mark, text) {
+const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(text);
+return m[2] ? `${m[1]}${mark}${m[2]}${mark}${m[3]}` : text;
+}
+const target = (href) => /[\s()<>]/.test(href) ? `<${href.replace(/[<>]/g, encodeURIComponent)}>` : href;
+function pseudo(n) {
+const text = textOf(n).trim();
+if (!text || text.endsWith(':') || !/[\p{L}\p{N}+\-−~·]/u.test(text))
+return '';
+const shown = /\p{L}/u.test(text) ? `[${escapeText(text)}]` : escapeText(text);
+return n.tag === '#before' ? `${shown} ` : ` ${shown}`;
+}
+function image(n) {
+const alt = collapse(n.attrs.alt ?? '')
+.trim()
+.replace(/[[\]]/g, '\\$&');
+const src = n.attrs.src ?? '';
+if (!src)
+return alt ? `[Image: ${alt}]` : '';
+if (src.startsWith('data:'))
+return `[Image: ${alt || 'no description'}]`;
+return `![${alt}](${target(src)})`;
+}
+function media(n, name) {
+const src = n.attrs.src || elements(n).find(c => c.tag === 'source')?.attrs.src || '';
+const title = collapse(n.attrs.title ?? n.attrs['aria-label'] ?? '').trim();
+const label = title ? `${name}: ${escapeText(title)}` : name;
+return src && !src.startsWith('data:') ? `[${label}](${target(src)})` : `[${label}]`;
+}
+function svgText(n) {
+const label = collapse(n.attrs['aria-label'] ?? textOf(elements(n).find(c => c.tag === 'title') ?? '')).trim();
+return label ? `[Graphic: ${escapeText(label)}]` : '';
+}
+function link(n, ctx) {
+const href = (n.attrs.href ?? '').trim();
+const dead = !href || /^javascript:/i.test(href);
+const text = n.children
+.filter(c => dead || typeof c === 'string' || !PSEUDO.has(c.tag))
+.map(c => inline(c, ctx))
+.join(BOX_DISPLAY.test(n.attrs['#display'] ?? '') ? ' ' : '')
+.trim();
+if (dead)
+return text;
+if (!text)
+return `<${href}>`;
+if (text === escapeText(href))
+return `<${href}>`;
+return `[${text}](${target(href)})`;
+}
+function inlineChildren(n, ctx) {
+const gap = BOX_DISPLAY.test(n.attrs['#display'] ?? '') ? ' ' : '';
+return n.children.map(c => inline(c, ctx)).join(gap);
+}
+function inline(n, ctx) {
+if (typeof n === 'string')
+return escapeText(collapse(n));
+if (skipped(n))
+return '';
+const text = inlineBody(n, ctx);
+const space = n.attrs['#space'] ?? '';
+const before = space === 'before' || space === 'both' ? ' ' : '';
+const after = space === 'after' || space === 'both' ? ' ' : '';
+return text ? before + text + after : text;
+}
+function inlineBody(n, ctx) {
+switch (n.tag) {
+case '#before':
+case '#after':
+return pseudo(n);
+case '#md':
+return textOf(n);
+case 'br':
+return BR;
+case 'wbr':
+return '';
+case 'img':
+return image(n);
+case 'iframe':
+return media(n, 'Embedded page');
+case 'video':
+return media(n, 'Video');
+case 'audio':
+return media(n, 'Audio');
+case 'svg':
+return svgText(n);
+case 'code':
+case 'kbd':
+case 'samp':
+return codeSpan(textOf(n));
+case 'strong':
+case 'b':
+return wrap('**', inlineChildren(n, ctx));
+case 'em':
+case 'i':
+case 'cite':
+return wrap('*', inlineChildren(n, ctx));
+case 'del':
+case 's':
+return wrap('~~', inlineChildren(n, ctx));
+case 'a':
+return link(n, ctx);
+}
+return inlineChildren(n, ctx);
+}
+function flat(text) {
+return text.split(BR).join(' ').replace(/ {2,}/g, ' ').trim();
+}
+function paragraph(text) {
+return text
+.split(BR)
+.map(line => escapeStart(line.replace(/ {2,}/g, ' ').trim()))
+.filter(Boolean)
+.join('  \n');
+}
+function blocks(n, ctx) {
+const out = [];
+const gap = BOX_DISPLAY.test(n.attrs['#display'] ?? '') ? ' ' : '';
+let run = '';
+const flush = () => {
+const p = paragraph(run);
+if (p)
+out.push(p);
+run = '';
+};
+for (const c of n.children) {
+if (typeof c !== 'string' && !skipped(c) && isBlock(c) && !(gap && PHRASING.has(c.tag))) {
+flush();
+out.push(...block(c, ctx));
+}
+else
+run += (run && gap) + inline(c, ctx);
+}
+flush();
+return out;
+}
+function indentAfterFirst(text, pad) {
+return text
+.split('\n')
+.map((line, i) => (i === 0 || line === '' ? line : pad + line))
+.join('\n');
+}
+function item(marker, body) {
+if (!body.length)
+return marker.trimEnd();
+return marker + indentAfterFirst(body.join('\n\n'), ' '.repeat(marker.length));
+}
+function list(n, ctx) {
+const ordered = n.tag === 'ol';
+const start = Number.parseInt(n.attrs.start ?? '1', 10);
+let k = Number.isFinite(start) ? start : 1;
+return elements(n)
+.filter(c => !skipped(c) && !PSEUDO.has(c.tag))
+.map(c => item(ordered ? `${k++}. ` : '- ', c.tag === 'li' ? blocks(c, ctx) : block(c, ctx)))
+.join('\n');
+}
+function definitions(n, ctx) {
+const items = [];
+let term = '';
+let open = false;
+const visit = (parent) => {
+for (const c of elements(parent)) {
+if (skipped(c))
+continue;
+if (c.tag === 'div')
+visit(c);
+else if (c.tag === 'dt') {
+if (open)
+items.push(item('- ', [`**${term}**`]));
+term = flat(inlineChildren(c, ctx)).replace(/:$/, '');
+open = !!term;
+}
+else if (c.tag === 'dd') {
+const body = blocks(c, ctx);
+const head = term ? `**${term}:**` : '';
+const parts = head && body[0] && OWN_LINE.test(body[0])
+? [head, ...body]
+: [[head, body[0] ?? ''].filter(Boolean).join(' '), ...body.slice(1)];
+if (parts[0])
+items.push(item('- ', parts));
+open = false;
+}
+}
+};
+visit(n);
+if (open)
+items.push(item('- ', [`**${term}**`]));
+return items.join('\n');
+}
+function cell(n, ctx) {
+return blocks(n, ctx)
+.join('\n')
+.split('\n')
+.map(s => s.trim())
+.filter(Boolean)
+.join('<br>')
+.replace(/\|/g, '\\|');
+}
+function tableRows(n) {
+const rows = [];
+const visit = (parent, head) => {
+for (const c of elements(parent)) {
+if (c.tag === 'tr')
+rows.push({ row: c, head });
+else if (c.tag === 'thead')
+visit(c, true);
+else if (c.tag === 'tbody' || c.tag === 'tfoot')
+visit(c, false);
+}
+};
+visit(n, false);
+return rows;
+}
+function table(n, ctx) {
+const rows = tableRows(n).map(({ row, head }) => {
+const cells = [];
+for (const c of elements(row).filter(c => c.tag === 'td' || c.tag === 'th')) {
+cells.push(cell(c, ctx));
+const span = Number.parseInt(c.attrs.colspan ?? '1', 10);
+for (let i = 1; i < span && i < 50; i++)
+cells.push('');
+}
+return { cells, head: head || elements(row).every(c => c.tag === 'th') };
+});
+if (!rows.length)
+return [];
+const width = Math.max(1, ...rows.map(r => r.cells.length));
+const line = (cells) => `| ${[...cells, ...Array(width - cells.length).fill('')].join(' | ')} |`;
+const [first, ...rest] = rows[0].head ? rows : [{ cells: [], head: true }, ...rows];
+const caption = elements(n).find(c => c.tag === 'caption');
+const out = [
+line(first.cells),
+`|${' --- |'.repeat(width)}`,
+...rest.map(r => line(r.cells)),
+].join('\n');
+return caption ? [paragraph(`**${flat(inlineChildren(caption, ctx))}**`), out] : [out];
+}
+function dedent(text) {
+const lines = text.replace(/\r\n?/g, '\n').split('\n');
+while (lines.length && !lines[0].trim())
+lines.shift();
+while (lines.length && !lines.at(-1).trim())
+lines.pop();
+const indent = Math.min(...lines.filter(l => l.trim()).map(l => /^[ \t]*/.exec(l)[0].length));
+return lines.map(l => l.slice(Number.isFinite(indent) ? indent : 0).trimEnd()).join('\n');
+}
+function fence(lang, code) {
+const f = fenceFor(code, 3);
+return `${f}${lang}\n${code}\n${f}`;
+}
+function preText(n) {
+const ADD = '\u0001';
+const DEL = '\u0002';
+let diff = false;
+const walk = (c) => {
+if (typeof c === 'string')
+return c;
+if (PSEUDO.has(c.tag) || skipped(c))
+return '';
+if (c.tag === 'br')
+return '\n';
+let text = c.children.map(walk).join('');
+if (c.tag === 'ins' || c.tag === 'del') {
+diff = true;
+const mark = c.tag === 'ins' ? ADD : DEL;
+text = text
+.split('\n')
+.map(l => (l ? mark + l : l))
+.join('\n');
+}
+if (BLOCK_DISPLAY.test(c.attrs['#display'] ?? '') && !text.endsWith('\n'))
+text += '\n';
+return text;
+};
+const raw = n.children.map(walk).join('').replace(/^\n/, '').replace(/\s+$/, '');
+if (!diff)
+return { text: raw, diff };
+const lines = raw.split('\n').map(line => {
+const mark = line.includes(ADD) ? '+' : line.includes(DEL) ? '-' : ' ';
+return mark + line.replace(/[\u0001\u0002]/g, '');
+});
+return { text: lines.join('\n'), diff };
+}
+function codeBlock(n) {
+const code = elements(n).find(c => c.tag === 'code');
+const lang = /(?:^|\s)lang(?:uage)?-(\S+)/.exec(`${code?.attrs.class ?? ''} ${n.attrs.class ?? ''}`)?.[1];
+const { text, diff } = preText(n);
+return text.trim() ? fence(diff ? 'diff' : (lang ?? ''), text) : '';
+}
+const STATE_NAMES = { current: 'Current', proposed: 'Proposed' };
+const stateName = (state) => STATE_NAMES[state] ?? state.charAt(0).toUpperCase() + state.slice(1);
+function words(value) {
+if (typeof value === 'string')
+return value.trim();
+if (Array.isArray(value))
+return value.filter(v => typeof v === 'string').join(', ');
+return '';
+}
+function details(fig) {
+const script = descendants(fig).find(d => d.tag === 'script' && hasClass(d, 'uml-details'));
+if (!script)
+return '';
+let value;
+try {
+value = JSON.parse(textOf(script));
+}
+catch {
+return '';
+}
+if (typeof value !== 'object' || value === null || Array.isArray(value))
+return '';
+const items = Object.entries(value).map(([key, raw]) => {
+const d = (typeof raw === 'object' && raw !== null ? raw : {});
+const title = words(d.title);
+const name = title && title !== key ? `**${escapeText(title)}** (\`${key}\`)` : `**${escapeText(key)}**`;
+const summary = words(d.summary);
+const body = words(d.body)
+.split(/\n{2,}/)
+.map(p => paragraph(escapeText(p).replace(/\n/g, BR)))
+.filter(Boolean);
+const facts = [
+['Why', words(d.why)],
+['Requirements', words(d.reqs)],
+['Paths', words(d.paths)],
+]
+.filter(([, v]) => v)
+.map(([k, v]) => `${k}: ${k === 'Paths' ? v.split(', ').map(codeSpan).join(', ') : escapeText(v)}`);
+return item('- ', [summary ? `${name}: ${escapeText(summary)}` : name, ...body, ...facts]);
+});
+return items.length ? `Elements of the diagram:\n\n${items.join('\n')}` : '';
+}
+function umlFigure(fig) {
+const out = [];
+const title = collapse(fig.attrs['data-title'] ?? '').trim();
+if (title)
+out.push(`**Diagram: ${escapeText(title)}**`);
+const sources = descendants(fig).filter(isMermaid);
+for (const s of sources) {
+const state = s.attrs['data-state'] || 'current';
+if (sources.length > 1)
+out.push(`*${stateName(state)}:*`);
+out.push(fence('mermaid', dedent(textOf(s))));
+}
+const text = hasClass(fig, 'work-graph') ? '' : details(fig);
+if (text)
+out.push(text);
+return out;
+}
+function figure(n, ctx) {
+if (hasClass(n, 'uml'))
+return umlFigure(n);
+return blocks(n, ctx);
+}
+const quote = (parts) => {
+const text = parts.join('\n\n');
+return text
+? [
+text
+.split('\n')
+.map(l => (l ? `> ${l}` : '>'))
+.join('\n'),
+]
+: [];
+};
+function tabLabels(n, ctx) {
+const group = n.attrs['data-group'] ?? '';
+for (const b of descendants(n).filter(d => d.attrs['data-tab'] !== undefined))
+ctx.tabs.set(`${group}\u0000${b.attrs['data-tab']}`, flat(inlineChildren(b, ctx)));
+}
+function block(n, ctx) {
+const heading = /^h([1-6])$/.exec(n.tag);
+if (heading) {
+const text = flat(inlineChildren(n, ctx));
+if (!text)
+return [];
+ctx.level = Number(heading[1]);
+return [`${'#'.repeat(ctx.level)} ${text}`];
+}
+switch (n.tag) {
+case '#md':
+return [textOf(n).trim()].filter(Boolean);
+case 'script':
+return [fence('mermaid', dedent(textOf(n)))];
+case 'p':
+return [paragraph(inlineChildren(n, ctx))].filter(Boolean);
+case 'ul':
+case 'ol':
+return [list(n, ctx)].filter(Boolean);
+case 'dl':
+return [definitions(n, ctx)].filter(Boolean);
+case 'table':
+return table(n, ctx);
+case 'pre':
+return [codeBlock(n)].filter(Boolean);
+case 'hr':
+return ['---'];
+case 'blockquote':
+return quote(blocks(n, ctx));
+case 'figure':
+return figure(n, ctx);
+case 'summary': {
+const text = flat(inlineChildren(n, ctx));
+return text ? [paragraph(`**${text}**`)] : [];
+}
+case 'header': {
+const parts = blocks(n, ctx);
+const title = parts.findIndex(p => p.startsWith('# '));
+return title > 0 ? [parts[title], ...parts.filter((_, i) => i !== title)] : parts;
+}
+case 'a':
+case 'img':
+case 'iframe':
+case 'video':
+case 'audio':
+case 'svg':
+return [paragraph(inline(n, ctx))].filter(Boolean);
+}
+if (hasClass(n, 'tabs')) {
+tabLabels(n, ctx);
+return [];
+}
+if (hasClass(n, 'callout'))
+return quote(blocks(n, ctx));
+if (hasClass(n, 'tab-panel')) {
+const label = ctx.tabs.get(`${n.attrs['data-group'] ?? ''}\u0000${n.attrs['data-tab'] ?? ''}`);
+const level = Math.min(ctx.level + 1, 6);
+const body = blocks(n, ctx);
+return label ? [`${'#'.repeat(level)} ${label}`, ...body] : body;
+}
+if (!BLOCK.has(n.tag) && !elements(n).some(c => !skipped(c) && isBlock(c)))
+return [paragraph(inline(n, ctx))].filter(Boolean);
+return blocks(n, ctx);
+}
+function toMarkdown(root) {
+const ctx = { level: 1, tabs: new Map() };
+const text = (isBlock(root) ? block(root, ctx) : [paragraph(inline(root, ctx))]).join('\n\n');
+return `${text.replace(/\n{3,}/g, '\n\n').trim()}\n`;
+}
+return { textOf, escapeText, dedent, toMarkdown };
+})();
+</script>
+<script>
+// Generated from src/design-review/core.ts by scripts/review-core.mjs. Do not edit.
+window.ReviewCore = (() => {
+// The pure logic of a design review: verdict sets, answer rules, rounds, the summary and the
+// newest record of each reviewer. The CLI imports this file. The page uses a browser copy,
+// `assets/design-review/core.js`, that `scripts/review-core.mjs` writes from this file.
+// So this file has no import, and each export is a function or a constant.
+const ROLES = ['engineer', 'design', 'product', 'other'];
+/** The longest note or text answer, in characters. */
+const TEXT_LIMIT = 4000;
+// Values come from other people: a key such as "constructor" must not find a prototype property.
+const own = (obj, key) => Object.hasOwn(obj, key);
+const DEFAULT_VERDICTS = {
+    'now-proposed': [
+        { id: 'proposed', label: 'Use proposed' },
+        { id: 'current', label: 'Keep current' },
+        { id: 'change', label: 'Needs change', note: true },
+    ],
+    proposal: [
+        { id: 'accept', label: 'Accept' },
+        { id: 'change', label: 'Needs change', note: true },
+        { id: 'reject', label: 'Reject', note: true },
+    ],
+};
+/** The name of the verdict set of a compare step. */
+function setName(step) {
+    if (step.verdicts)
+        return step.verdicts;
+    const keys = step.variants.map(v => v.key);
+    if (keys.includes('now') || keys.includes('proposed'))
+        return 'now-proposed';
+    if (keys.length === 1 && keys[0] === 'proposal')
+        return 'proposal';
+    return 'options';
+}
+/** The choices of a step: a verdict set, the options with None, the pick list or the scale. */
+function choicesFor(review, step) {
+    if (step.type === 'scale')
+        return ['1', '2', '3', '4', '5'].map(id => ({ id, label: id }));
+    if (step.type === 'pick')
+        return (step.choices ?? []).map(c => ({ id: c, label: c }));
+    if (step.type !== 'compare')
+        return [];
+    const name = setName(step);
+    if (name === 'options') {
+        const opts = step.variants.map(v => ({ id: v.key, label: `${v.key}: ${v.label}` }));
+        return [...opts, { id: 'none', label: 'None of these' }];
+    }
+    if (review.verdicts && own(review.verdicts, name))
+        return review.verdicts[name];
+    return own(DEFAULT_VERDICTS, name) ? DEFAULT_VERDICTS[name] : [];
+}
+/** True when the value has the form of the step type: a list of texts, a text, or a choice id. */
+function valueShapeOk(step, value) {
+    if (step.type === 'rank')
+        return Array.isArray(value) && value.every(v => typeof v === 'string');
+    if (step.type === 'text')
+        return typeof value === 'string';
+    return typeof value === 'string' || typeof value === 'number';
+}
+/** A rank answer has each choice one time. */
+function rankProblem(step, answer) {
+    const order = Array.isArray(answer.value) ? answer.value : [];
+    const all = step.choices ?? [];
+    return order.length === all.length && all.every(c => order.includes(c))
+        ? ''
+        : 'put each choice in the order';
+}
+const choiceOf = (review, step, answer) => choicesFor(review, step).find(c => c.id === String(answer.value));
+/** Why the value of an answer is not a value of the step, or ''. A missing note is not a problem here. */
+function valueProblem(review, step, answer) {
+    if (!answer || typeof answer !== 'object' || String(answer.value ?? '').trim() === '')
+        return 'no answer';
+    if (!valueShapeOk(step, answer.value))
+        return 'the answer has the wrong type';
+    if (step.type === 'text')
+        return String(answer.value).length > TEXT_LIMIT
+            ? `the text is over ${TEXT_LIMIT} characters`
+            : '';
+    if (step.type === 'rank')
+        return rankProblem(step, answer);
+    return choiceOf(review, step, answer) ? '' : 'the answer is not a choice of the step';
+}
+/** Why an answer is not complete, or '' when it is complete. */
+function answerProblem(review, step, answer) {
+    const problem = valueProblem(review, step, answer);
+    if (problem || step.type === 'text' || step.type === 'rank')
+        return problem;
+    const choice = choiceOf(review, step, answer);
+    return choice.note && !String(answer.note ?? '').trim()
+        ? `a note is necessary for "${choice.label}"`
+        : '';
+}
+/** Why the review drops an answer: a bad value, a note that is not text, or a note that is too long. */
+function dropReason(review, step, answer) {
+    if (!step)
+        return 'no such step in the review';
+    const problem = valueProblem(review, step, answer);
+    if (problem)
+        return problem;
+    if (answer.note !== undefined && typeof answer.note !== 'string')
+        return 'the note is not text';
+    return (answer.note ?? '').length > TEXT_LIMIT ? `the note is over ${TEXT_LIMIT} characters` : '';
+}
+/** True when the time is an ISO time that is not later than `now` (ms). */
+function timeOk(time, now) {
+    const ms = typeof time === 'string' ? timeValue(time) : -Infinity;
+    return Number.isFinite(ms) && ms <= now;
+}
+/** A time in ms. A time that is not an ISO time is the lowest. */
+function timeValue(time) {
+    const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+    const ms = iso.test(time) ? Date.parse(time) : NaN;
+    return Number.isNaN(ms) ? -Infinity : ms;
+}
+/**
+ * The record with only its valid answers, and why each other answer is dropped. `record` is null
+ * when the role is not known. A time that is not valid or is in the future becomes '' (the lowest).
+ */
+function cleanRecord(review, r, now) {
+    if (typeof r !== 'object' || r === null)
+        return { record: null, dropped: ['not a record'] };
+    if (!ROLES.includes(r.role))
+        return { record: null, dropped: [`the role "${r.role}" is not one of ${ROLES.join(', ')}`] };
+    const answers = {};
+    const dropped = [];
+    for (const [id, a] of Object.entries(r.answers ?? {})) {
+        const why = dropReason(review, review.steps.find(s => s.id === id), a);
+        if (why)
+            dropped.push(`${id}: ${why}`);
+        else
+            answers[id] = {
+                value: a.value,
+                ...(a.note ? { note: a.note } : {}),
+                time: String(a.time ?? ''),
+            };
+    }
+    const updated = timeOk(r.updated, now) ? r.updated : '';
+    return { record: { ...r, answers, updated }, dropped };
+}
+/**
+ * True for a link that the page can open: https, http to localhost or 127.0.0.1, or a relative
+ * link. A link with a control character or a backslash is never one.
+ */
+function linkOk(href) {
+    if (typeof href !== 'string' || /[\u0000-\u0020\u007f\\]/.test(href.trim()))
+        return false;
+    let url;
+    try {
+        url = new URL(href.trim(), 'http://relative.invalid/');
+    }
+    catch {
+        return false;
+    }
+    if (url.host === 'relative.invalid')
+        return !/^[a-z][a-z0-9+.-]*:/i.test(href.trim());
+    if (url.protocol === 'https:')
+        return true;
+    return url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1');
+}
+/** The file name part of a reviewer: a to z, 0 to 9 and hyphens only. */
+function reviewerSlug(name) {
+    const slug = String(name)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    return slug || 'reviewer';
+}
+/** The name to show for a reviewer: a typed name without its `name:` prefix. */
+function shownName(reviewer) {
+    return reviewer.startsWith('name:') ? reviewer.slice(5) : reviewer;
+}
+/** The round in which the step got its current content. 0: the step is in no round. */
+function stepSince(review, id) {
+    const rounds = review.rounds;
+    const last = rounds[rounds.length - 1];
+    if (!last || !own(last.hashes, id))
+        return 0;
+    let since = last.n;
+    for (let i = rounds.length - 2; i >= 0; i--) {
+        if (rounds[i].hashes[id] !== last.hashes[id])
+            break;
+        since = rounds[i].n;
+    }
+    return since;
+}
+/** The number of the current round: 1 before the first round opens. */
+function currentRound(review) {
+    return review.rounds.length ? review.rounds[review.rounds.length - 1].n : 1;
+}
+/** The ids of the steps that the reviewers answer in the current round: the new and changed steps. */
+function activeIds(review) {
+    const round = currentRound(review);
+    return review.steps
+        .filter(s => review.rounds.length === 0 || stepSince(review, s.id) === round)
+        .map(s => s.id);
+}
+/** The answer of each reviewer to a step: from the newest round that is not older than the step content. */
+function effectiveAnswers(review, records, id) {
+    const since = review.rounds.length ? stepSince(review, id) : 0;
+    const best = new Map();
+    for (const record of records) {
+        const answer = own(record.answers, id) ? record.answers[id] : undefined;
+        if (!answer || record.round < since)
+            continue;
+        const old = best.get(record.reviewer);
+        if (!old || old.record.round < record.round)
+            best.set(record.reviewer, { record, answer });
+    }
+    return [...best.values()];
+}
+/** True when reviewers disagree: two answers or more, and the most common choice has less than two thirds. */
+function isSplit(counts, total) {
+    const top = Math.max(0, ...Object.values(counts));
+    return total >= 2 && top * 3 < total * 2;
+}
+/** The choice that a count key gets from one answer: the first place of a rank, else the value. */
+function countKey(step, answer) {
+    return step.type === 'rank' && Array.isArray(answer.value)
+        ? String(answer.value[0] ?? '')
+        : String(answer.value);
+}
+/** The scale is split when two answers are 2 or more apart. */
+function scaleSplit(values) {
+    return values.length >= 2 && Math.max(...values) - Math.min(...values) >= 2;
+}
+function stepSummary(review, step, records) {
+    const found = effectiveAnswers(review, records, step.id).filter(f => ROLES.includes(f.record.role) && !valueProblem(review, step, f.answer));
+    const keys = step.type === 'rank' ? (step.choices ?? []) : choicesFor(review, step).map(c => c.id);
+    const counts = Object.fromEntries(keys.map(k => [k, 0]));
+    const notes = Object.create(null);
+    const answers = found.map(({ record, answer }) => {
+        var _a;
+        const key = countKey(step, answer);
+        if (own(counts, key))
+            counts[key] += 1;
+        const note = String(answer.note ?? '').trim();
+        if (note)
+            (notes[_a = record.role] ?? (notes[_a] = [])).push({ reviewer: record.reviewer, value: answer.value, note });
+        return { reviewer: record.reviewer, role: record.role, value: answer.value, note };
+    });
+    const top = Object.entries(counts).reduce((b, e) => (e[1] > b[1] ? e : b), ['', 0])[0];
+    const split = step.type === 'scale'
+        ? scaleSplit(found.map(f => Number(f.answer.value)))
+        : step.type !== 'text' && isSplit(counts, found.length);
+    return { id: step.id, total: found.length, counts, top, split, notes, answers };
+}
+/** The summary of each step, in the order of the steps. */
+function summarize(review, records) {
+    return review.steps.map(step => stepSummary(review, step, records));
+}
+/** The ids of the steps whose answer is different in the two records. */
+function changedAnswers(a, b) {
+    const ids = new Set([...Object.keys(a.answers), ...Object.keys(b.answers)]);
+    const same = (id) => {
+        const x = a.answers[id];
+        const y = b.answers[id];
+        return JSON.stringify([x?.value, x?.note ?? '']) === JSON.stringify([y?.value, y?.note ?? '']);
+    };
+    return [...ids].filter(id => !same(id)).sort();
+}
+/**
+ * The newest record of each reviewer and round. `replaced` lists, for each older record that a
+ * newer one replaced, the steps whose answer changed.
+ */
+function latest(records) {
+    const keep = new Map();
+    const replaced = [];
+    for (const r of records) {
+        const key = `${r.reviewer}\u0000${r.round}`;
+        const old = keep.get(key);
+        if (!old) {
+            keep.set(key, r);
+            continue;
+        }
+        const [newer, older] = timeValue(old.updated) >= timeValue(r.updated) ? [old, r] : [r, old];
+        keep.set(key, newer);
+        const steps = changedAnswers(newer, older);
+        if (steps.length)
+            replaced.push({ reviewer: r.reviewer, round: r.round, steps });
+    }
+    const sorted = [...keep.values()].sort((x, y) => x.reviewer.localeCompare(y.reviewer) || x.round - y.round);
+    return { records: sorted, replaced };
+}
+/** How many active steps of the current round the record answers in full. */
+function progressOf(review, record) {
+    const ids = activeIds(review);
+    const answered = ids.filter(id => {
+        const step = review.steps.find(s => s.id === id);
+        return record && !answerProblem(review, step, record.answers[id]);
+    }).length;
+    return { answered, total: ids.length };
+}
+/** The sentence that names the choices with a necessary note in the steps, or '' when none has one. */
+function noteText(review, steps) {
+    const labels = [
+        ...new Set(steps.flatMap(s => choicesFor(review, s)
+            .filter(c => c.note)
+            .map(c => `"${c.label}"`))),
+    ];
+    if (!labels.length)
+        return '';
+    const list = labels.length === 1 ? labels[0] : `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}`;
+    return `A note is necessary for ${list}.`;
+}
+/** The time for the steps, in minutes: 2 for a compare step, 1 for each other step. */
+function estimateMinutes(steps) {
+    return steps.reduce((sum, s) => sum + (s.type === 'compare' ? 2 : 1), 0);
+}
+// ---------- Markdown ----------
+// The page shows one step at a time, so the Markdown view of the page (base.js) gets the steps
+// from this function, from the review data, and not from the view on the screen.
+/** A fenced code block, with a fence longer than each run of backticks in the code. */
+function mdFence(lang, code) {
+    const longest = Math.max(0, ...[...code.matchAll(/`+/g)].map(m => m[0].length));
+    const fence = '`'.repeat(Math.max(3, longest + 1));
+    return `${fence}${lang}\n${code.trim()}\n${fence}`;
+}
+/** A link target: in angle brackets when it has a space or a bracket. */
+const mdTarget = (href) => (/[\s()<>]/.test(href) ? `<${href}>` : href);
+/** What a variant shows, as Markdown. */
+function stageMarkdown(stage) {
+    if (!stage)
+        return '';
+    const src = stage.src ?? '';
+    switch (stage.kind) {
+        case 'mermaid':
+            return mdFence('mermaid', stage.text ?? '');
+        case 'code':
+            return mdFence('', stage.text ?? '');
+        case 'text':
+            return (stage.text ?? '').trim();
+        case 'image':
+            return `![${(stage.alt ?? '').replace(/[[\]]/g, '\\$&')}](${mdTarget(src)})`;
+        case 'mockup':
+            return `[Mock-up: ${src}](${mdTarget(src)})`;
+        case 'url':
+            return `[Page: ${src}](${mdTarget(src)})`;
+    }
+    return '';
+}
+function evidenceMarkdown(e) {
+    const ref = `\`${e.ref.replace(/`/g, "'")}\``;
+    if (e.href)
+        return `- [${ref}](${mdTarget(e.href)})`;
+    return e.path ? `- ${ref} (${e.path})` : `- ${ref}`;
+}
+/** The label of an answer value: the label of its choice, or the order of a rank. */
+function valueLabel(review, step, value) {
+    if (Array.isArray(value))
+        return value.join(' > ');
+    return choicesFor(review, step).find(c => c.id === String(value))?.label ?? String(value);
+}
+/** The results of one step: the count of each choice, the notes and the text answers. */
+function resultMarkdown(review, step, sum, nameOf) {
+    if (!sum.total)
+        return [];
+    const keys = step.type === 'rank'
+        ? (step.choices ?? []).map(c => ({ id: c, label: `${c} first` }))
+        : choicesFor(review, step);
+    const head = `**Results:** ${sum.total} ${sum.total === 1 ? 'answer' : 'answers'}${sum.split ? ', split' : ''}`;
+    const counts = keys.map(c => `- ${c.label}: ${sum.counts[c.id] ?? 0}`);
+    const notes = Object.entries(sum.notes).flatMap(([role, list]) => list.map(n => `- Note (${role}, ${nameOf(n.reviewer)}, ${valueLabel(review, step, n.value)}): ${n.note}`));
+    const texts = step.type === 'text'
+        ? sum.answers.map(a => `- ${a.role}, ${nameOf(a.reviewer)}: ${String(a.value)}`)
+        : [];
+    return [head, [...counts, ...notes, ...texts].join('\n')].filter(Boolean);
+}
+function stepMarkdown(review, step, sum, nameOf) {
+    const out = [`### ${step.title}`, `*Step \`${step.id}\`, ${step.type}.* ${step.prompt}`];
+    if (step.reason)
+        out.push(`**Reason:** ${step.reason}`);
+    for (const v of step.variants) {
+        out.push(`#### ${v.key}: ${v.label}`);
+        const stage = stageMarkdown(v.stage);
+        if (stage)
+            out.push(stage);
+    }
+    if (step.type === 'scale' && step.scale)
+        out.push(`**Scale:** 1 is ${step.scale.low}, 5 is ${step.scale.high}.`);
+    else {
+        const choices = step.type === 'rank' ? (step.choices ?? []) : choicesFor(review, step).map(c => c.label);
+        if (choices.length)
+            out.push(`**Choices:**\n\n${choices.map(c => `- ${c}`).join('\n')}`);
+    }
+    if (step.evidence?.length)
+        out.push(`**Evidence:**\n\n${step.evidence.map(evidenceMarkdown).join('\n')}`);
+    if (step.source) {
+        const from = Object.entries(step.source).map(([k, v]) => `${k} ${v}`);
+        if (from.length)
+            out.push(`**Source:** ${from.join(', ')}`);
+    }
+    if (sum)
+        out.push(...resultMarkdown(review, step, sum, nameOf));
+    return out;
+}
+/**
+ * The steps of the review as Markdown, with their stages (a Mermaid stage as its source), and the
+ * results when there are records. Give only the records that the page shows: those of the closed
+ * rounds. `nameOf` gives the name to show for a reviewer id.
+ */
+function reviewMarkdown(review, records = [], nameOf = shownName) {
+    const sums = records.length ? summarize(review, records) : [];
+    const out = [];
+    if (review.context)
+        out.push('## Context', review.context.trim());
+    let section = '';
+    review.steps.forEach((step, i) => {
+        if (step.section && step.section !== section) {
+            section = step.section;
+            out.push(`## ${section}`);
+        }
+        out.push(...stepMarkdown(review, step, sums[i], nameOf));
+    });
+    return out.join('\n\n');
+}
+return { ROLES, TEXT_LIMIT, DEFAULT_VERDICTS, setName, choicesFor, valueProblem, answerProblem, timeOk, cleanRecord, linkOk, reviewerSlug, shownName, stepSince, currentRound, activeIds, effectiveAnswers, isSplit, summarize, latest, progressOf, noteText, estimateMinutes, reviewMarkdown };
+})();
+</script>
+<script>
+// skillsaw design review page. `skillsaw review build` inlines this file after core.js.
+// The page works with no runtime (file://, another agent): the answers stay in this browser, and
+// the reviewer downloads a response file. On claude.ai, with the `db`, `user` and `downloads`
+// capabilities, each signed-in reviewer writes one document, `responses/<user id>`.
+// The db rules of the publish (SKILL.md gives them):
+//   ""                 read view,  write admin   meta/state and results/all: only the owner writes
+//   "responses"        read admin, write owner   the owner page counts the progress of each row
+//   "responses/{self}" read interact, write interact   each reviewer reads and writes only their row
+// `data/users/<id>/` is not used: there, the owner cannot read a row, so the owner gets no
+// progress and the close cannot copy the answers. The rule is a read rule, not encryption: the
+// owner and the editors can read the raw rows. The page shows them only the progress until close.
+// Values from other viewers (names, notes) go into the page as text, never as markup, and each
+// row goes through ReviewCore.cleanRecord, so one bad row cannot break the page for all.
+// A mock-up or a URL runs in a frame with no `allow-same-origin`: on claude.ai, `stages/*` has the
+// origin of the page, so without the sandbox a mock-up could call `parent.claude` as the viewer.
+(() => {
+  const C = window.ReviewCore;
+  const DATA = JSON.parse(document.getElementById('review-data').textContent);
+  const R = DATA.review;
+  const ROUND = DATA.round;
+  const STEPS = R.steps.filter((s) => DATA.active.includes(s.id));
+  const KEY = 'skillsaw-review:' + DATA.id;
+  const ROLE_TEXT = { engineer: 'Engineer', design: 'Design', product: 'Product', other: 'Other' };
+  // The same words as PRIVACY in src/design-review/report.ts.
+  const PRIVACY = {
+    claude: 'Other reviewers do not see your answers until the review closes. The owner and the editors of this page can read them.',
+    folder: 'Response files are in the repo: anyone with access to the repo can read them.',
+  };
+  const app = document.getElementById('app');
+  const rail = document.getElementById('rail');
+  // The Markdown view of the page (base.js): the screen shows one step, so the text of #app comes
+  // from the data, with the results that the page can show (allRecords: the closed rounds only).
+  if (window.SKILLSAW && window.SKILLSAW.markdownFor) {
+    window.SKILLSAW.markdownFor('#app', () => {
+      const records = allRecords();
+      const names = new Map(records.map((r) => [r.reviewer, displayName(r)]));
+      return C.reviewMarkdown(R, records, (id) => names.get(id) || C.shownName(id));
+    });
+  }
+
+  const S = {
+    status: R.status, me: null, answers: {}, otherRounds: {}, at: -1, variant: {},
+    db: null, user: null, downloads: null, owner: false, rows: null, names: {},
+    results: null, save: 'local', pick: '',
+  };
+
+  // ---------- small helpers ----------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'class') el.className = v;
+      else el.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+    return el;
+  }
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window: the page still works */ } },
+  };
+  const now = () => new Date().toISOString();
+  const who = () => (S.me && S.me.id) || 'name:' + ((S.me && S.me.name) || '');
+  const answersKey = () => KEY + ':r' + ROUND + ':' + who();
+  const record = (reviewer, role, answers, round, updated) => ({ reviewer, role, round, answers, updated });
+  const myRecord = () => record(who(), (S.me && S.me.role) || '', S.answers, ROUND, now());
+  const stepById = (id) => R.steps.find((s) => s.id === id);
+  const problem = (step) => C.answerProblem(R, step, S.answers[step.id]);
+  const answeredCount = () => STEPS.filter((s) => !problem(s)).length;
+  const closed = () => S.status === 'closed' || S.status === 'applied';
+
+  // ---------- identity ----------
+  function loadIdentity() {
+    const typed = store.get(KEY + ':me');
+    if (typed && typed.name) S.me = { id: null, name: typed.name, role: typed.role || '' };
+    if (S.me) S.answers = store.get(answersKey()) || {};
+  }
+  function setIdentity(name, role) {
+    if (S.me && S.me.id) {
+      S.me.role = role;
+      store.set(KEY + ':role:' + S.me.id, role);
+    } else {
+      S.me = { id: null, name, role };
+      store.set(KEY + ':me', { name, role });
+      S.answers = store.get(answersKey()) || {};
+    }
+  }
+  // A signed-in reviewer whose name the runtime does not give (file://, another agent) gets a number.
+  const anon = {};
+  function displayName(rec) {
+    if (S.names[rec.reviewer]) return S.names[rec.reviewer];
+    if (rec.signedIn !== true || /^Reviewer \d+$/.test(rec.reviewer)) return C.shownName(rec.reviewer);
+    anon[rec.reviewer] = anon[rec.reviewer] || Object.keys(anon).length + 1;
+    return 'Signed-in reviewer ' + anon[rec.reviewer];
+  }
+
+  // ---------- saving ----------
+  let writing = false;
+  let dirty = false;
+  async function flush() {
+    if (!S.db || !S.me || !S.me.id) return;
+    if (writing) { dirty = true; return; }
+    writing = true;
+    try {
+      do {
+        dirty = false;
+        const rounds = Object.assign({}, S.otherRounds, { [ROUND]: { answers: S.answers, updated: now() } });
+        await S.db.doc('responses/' + S.me.id).set({ reviewer: S.me.id, role: S.me.role, rounds });
+        S.save = 'db';
+      } while (dirty);
+    } catch (e) {
+      S.save = 'failed';
+    } finally {
+      writing = false;
+      drawSave();
+    }
+  }
+  function answer(id, patch) {
+    if (closed()) return; // the owner closed the review: results/all is the record now
+    const old = S.answers[id] || { value: '', note: '' };
+    S.answers[id] = Object.assign({}, old, patch, { time: now() });
+    store.set(answersKey(), S.answers);
+    flush();
+  }
+  const SAVE_TEXT = {
+    local: 'Saved in this browser only. Download your answers at the end.',
+    db: 'Saved on claude.ai for the owner.',
+    failed: 'Not saved on claude.ai. Your answers stay in this browser: download them at the end.',
+  };
+  function drawSave() {
+    const el = document.getElementById('save');
+    if (el) el.textContent = SAVE_TEXT[S.save];
+  }
+
+  // ---------- the rail ----------
+  function dotClass(step) {
+    if (!S.answers[step.id]) return '';
+    return problem(step) ? 'part' : 'done';
+  }
+  function drawRail() {
+    rail.replaceChildren();
+    rail.append(h('button', { type: 'button', class: 'dr-rail-title', onclick: () => go(-1) }, R.title));
+    rail.append(h('p', { class: 'dr-count' }, closed() ? `Closed · round ${ROUND}` : `${answeredCount()} of ${STEPS.length} answered · round ${ROUND}`));
+    let section = '';
+    STEPS.forEach((step, i) => {
+      if (step.section !== section) { section = step.section; rail.append(h('div', { class: 'overline' }, section)); }
+      rail.append(h('button', { type: 'button', class: 'dr-rail-step', 'aria-current': i === S.at ? 'step' : null, onclick: () => go(i) },
+        h('i', { class: 'dr-dot ' + dotClass(step), 'aria-hidden': 'true' }), h('span', {}, step.title)));
+    });
+    rail.append(h('button', { type: 'button', class: 'dr-rail-step dr-rail-sum', 'aria-current': S.at === STEPS.length ? 'step' : null, onclick: () => go(STEPS.length) },
+      closed() ? 'Results' : 'Your answers'));
+  }
+
+  // ---------- the stage ----------
+  function themeOf() {
+    const t = document.documentElement.dataset.theme;
+    return t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  function tellTheme() {
+    app.querySelectorAll('iframe').forEach((f) => { try { f.contentWindow.postMessage({ skillsawTheme: themeOf() }, '*'); } catch (e) { /* a cross-origin frame */ } });
+  }
+  document.addEventListener('skillsaw:theme', tellTheme);
+
+  // A link that is not https, http to localhost or relative shows as text.
+  const link = (href, attrs, ...kids) => C.linkOk(href) ? h('a', Object.assign({ href, target: '_blank', rel: 'noopener noreferrer' }, attrs), ...kids) : h('span', attrs, ...kids);
+  // No allow-same-origin: the frame gets an opaque origin, so it cannot reach the page or its runtime.
+  // A live app that needs its own cookies does not run in the frame: the link opens it in a new tab.
+  const SANDBOX = { mockup: 'allow-scripts', url: 'allow-scripts allow-forms' };
+  let fitter = null;
+  function frameStage(stage) {
+    const width = stage.width || (stage.kind === 'url' ? 1280 : 1200);
+    const frame = h('iframe', { src: stage.src, title: 'The design of this variant', width, height: 760, sandbox: SANDBOX[stage.kind] });
+    frame.addEventListener('load', tellTheme);
+    const scale = h('div', { class: 'dr-scale', style: `width:${width}px` }, frame);
+    const box = h('div', { class: 'dr-stage dr-frame' }, scale);
+    box.link = link(stage.src, { class: 'dr-open' }, stage.kind === 'url' ? 'Open this app in a new tab ↗' : 'Open this design at full size ↗');
+    const fit = () => {
+      const s = Math.min(1, box.clientWidth / width);
+      scale.style.transform = `scale(${s})`;
+      box.style.height = Math.ceil(frame.height * s) + 'px';
+    };
+    box.fit = fit;
+    box.frame = frame;
+    if (fitter) fitter.disconnect();
+    if ('ResizeObserver' in window) { fitter = new ResizeObserver(fit); fitter.observe(box); }
+    return box;
+  }
+  window.addEventListener('message', (e) => {
+    const height = e.data && e.data.skillsawHeight;
+    const box = app.querySelector('.dr-frame');
+    if (!height || !box || e.source !== box.frame.contentWindow) return;
+    box.frame.height = Math.min(4000, Math.max(200, height));
+    box.fit();
+  });
+  function stageOf(stage) {
+    if (!stage) return h('div', { class: 'dr-stage dr-empty' }, 'This variant has no picture.');
+    if ((stage.kind === 'mockup' || stage.kind === 'url') && !C.linkOk(stage.src)) return h('div', { class: 'dr-stage dr-empty' }, 'This link is not safe to open: ', String(stage.src));
+    if (stage.kind === 'mockup' || stage.kind === 'url') return frameStage(stage);
+    if (stage.kind === 'image') return h('div', { class: 'dr-stage dr-image' }, h('img', { src: stage.src, alt: stage.alt || 'The design of this variant' }));
+    if (stage.kind === 'text') return h('div', { class: 'dr-stage dr-text' }, (stage.text || '').split(/\n\s*\n/).map((p) => h('p', {}, p)));
+    // shortcut: Mermaid shows as its source; render it when a later version ships Mermaid with the page.
+    const label = stage.kind === 'mermaid' ? h('p', { class: 'dr-small' }, 'Mermaid source') : null;
+    return h('div', { class: 'dr-stage dr-code' }, label, h('pre', {}, h('code', {}, stage.text || '')));
+  }
+  const FLIP_KEY = { now: 'N', proposed: 'P', A: 'A', B: 'B', C: 'C', D: 'D' };
+  const VARIANT_TEXT = { now: 'Now', proposed: 'Proposed', proposal: 'Proposal' };
+  function variantBar(step) {
+    if (step.variants.length < 2) return null;
+    const at = S.variant[step.id] || 0;
+    return h('div', { class: 'dr-seg', role: 'group', 'aria-label': 'Variant' }, step.variants.map((v, i) =>
+      h('button', { type: 'button', 'aria-pressed': String(i === at), onclick: () => flip(step, i) },
+        (VARIANT_TEXT[v.key] || v.key) + (v.label && !VARIANT_TEXT[v.key] ? ': ' + v.label : ''), ' ', h('kbd', {}, FLIP_KEY[v.key] || ''))));
+  }
+  function flip(step, i) {
+    S.variant[step.id] = i;
+    const old = app.querySelector('.dr-variant');
+    if (old) old.replaceWith(variantView(step));
+    app.querySelectorAll('.dr-seg button').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+    const box = app.querySelector('.dr-frame');
+    if (box) box.fit();
+  }
+  function variantView(step) {
+    const v = step.variants[S.variant[step.id] || 0];
+    if (!v) return h('div', { class: 'dr-variant' });
+    const flag = h('div', { class: 'dr-flag-variant ' + v.key }, (VARIANT_TEXT[v.key] || 'Option ' + v.key) + (v.label && v.label !== VARIANT_TEXT[v.key] ? ': ' + v.label : ''));
+    const stage = stageOf(v.stage);
+    const view = h('div', { class: 'dr-variant' }, flag, stage, stage.link || null);
+    requestAnimationFrame(() => { const box = view.querySelector('.dr-frame'); if (box) box.fit(); });
+    return view;
+  }
+
+  // ---------- the answer ----------
+  function choiceButtons(step) {
+    const a = S.answers[step.id] || {};
+    const choices = C.choicesFor(R, step);
+    const low = step.type === 'scale' && step.scale ? h('span', { class: 'dr-small' }, '1 = ' + step.scale.low + ' · 5 = ' + step.scale.high) : null;
+    return h('div', { class: 'dr-choices' }, low, choices.map((c, i) =>
+      h('button', { type: 'button', 'aria-pressed': String(String(a.value) === c.id), class: c.note ? 'needs-note' : '', onclick: () => choose(step, c.id) },
+        c.label, ' ', h('kbd', {}, i < 9 ? String(i + 1) : ''))));
+  }
+  function choose(step, id) {
+    const note = document.getElementById('note');
+    answer(step.id, { value: step.type === 'scale' ? Number(id) : id, note: note ? note.value : '' });
+    draw();
+  }
+  function rankList(step) {
+    const a = S.answers[step.id];
+    const order = a && Array.isArray(a.value) ? a.value.slice() : (step.choices || []).slice();
+    const move = (i, d) => { const j = i + d; if (j < 0 || j >= order.length) return; [order[i], order[j]] = [order[j], order[i]]; answer(step.id, { value: order }); draw(); };
+    return h('div', {},
+      h('ol', { class: 'dr-rank' }, order.map((c, i) => h('li', {}, h('span', {}, c),
+        h('button', { type: 'button', 'aria-label': 'Move ' + c + ' up', disabled: i === 0, onclick: () => move(i, -1) }, '↑'),
+        h('button', { type: 'button', 'aria-label': 'Move ' + c + ' down', disabled: i === order.length - 1, onclick: () => move(i, 1) }, '↓')))),
+      a ? null : h('button', { type: 'button', class: 'dr-go', onclick: () => { answer(step.id, { value: order }); draw(); } }, 'Use this order'));
+  }
+  function noteField(step) {
+    const a = S.answers[step.id] || {};
+    const isText = step.type === 'text';
+    const msg = problem(step);
+    const needed = /note is necessary/.test(msg);
+    const area = h('textarea', { id: 'note', rows: isText ? 5 : 3, placeholder: isText ? 'Your answer' : needed ? 'Necessary: what must change, and why?' : 'Optional' });
+    area.value = isText ? (a.value || '') : (a.note || '');
+    area.addEventListener('change', () => answer(step.id, isText ? { value: area.value } : { note: area.value }));
+    const label = isText ? 'Your answer' : needed ? 'Note (necessary)' : 'Note (optional)';
+    return h('div', { class: 'dr-note' + (needed ? ' needed' : '') }, h('label', { for: 'note' }, label), area,
+      needed ? h('p', { class: 'dr-warn', role: 'status' }, 'Write a note: ' + msg.replace(/^a note is necessary for/, 'it is necessary for') + '.') : null);
+  }
+  function answerArea(step) {
+    if (step.type === 'rank') return h('div', { class: 'dr-answer' }, rankList(step), noteField(step));
+    if (step.type === 'text') return h('div', { class: 'dr-answer' }, noteField(step));
+    return h('div', { class: 'dr-answer' }, choiceButtons(step), noteField(step));
+  }
+
+  // ---------- the views ----------
+  function evidenceList(step) {
+    const ev = step.evidence || [];
+    if (!ev.length) return null;
+    return h('ul', { class: 'dr-evidence' }, ev.map((e) => h('li', {},
+      e.href ? link(e.href, {}, h('code', {}, e.ref)) : [h('code', {}, e.ref), e.path ? h('span', { class: 'dr-small' }, ' ' + e.path) : null])));
+  }
+  function stepView(i) {
+    const step = STEPS[i];
+    const help = step.variants.length > 1 ? 'Press the letter keys or the buttons to flip the variants. Press a number key to answer.' : 'Press a number key or a button to answer.';
+    return h('article', { class: 'dr-step' },
+      h('div', { class: 'dr-crumbs' }, h('button', { type: 'button', class: 'dr-menu', onclick: toggleMenu, 'aria-label': 'Show the steps' }, '☰ Steps'),
+        `Step ${i + 1} of ${STEPS.length} · ${step.section}`),
+      h('h2', { class: 'dr-title' }, step.title),
+      h('p', { class: 'dr-prompt' }, step.prompt),
+      h('p', { class: 'dr-small' }, help),
+      variantBar(step),
+      variantView(step),
+      step.reason ? h('div', { class: 'dr-why' }, h('strong', {}, 'Why: '), step.reason, evidenceList(step)) : null,
+      answerArea(step),
+      h('div', { class: 'dr-nav' },
+        h('button', { type: 'button', onclick: () => go(i - 1) }, '← Back'),
+        h('span', { id: 'save', class: 'dr-small' }, SAVE_TEXT[S.save]),
+        h('button', { type: 'button', class: 'dr-go', onclick: () => go(i + 1) }, i === STEPS.length - 1 ? 'Your answers →' : 'Next →')));
+  }
+  function toggleMenu() { document.body.classList.toggle('dr-menu-open'); }
+
+  function factsList() {
+    const minutes = C.estimateMinutes(STEPS);
+    return h('dl', { class: 'dr-facts' },
+      h('dt', {}, 'Who asked'), h('dd', {}, R.owner),
+      h('dt', {}, 'Time'), h('dd', {}, `About ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}: ${STEPS.length} ${STEPS.length === 1 ? 'step' : 'steps'}${ROUND > 1 ? ` that changed since round ${ROUND - 1}` : ''}.`),
+      h('dt', {}, 'Deadline'), h('dd', {}, R.deadline || 'None'),
+      h('dt', {}, 'How to answer'), h('dd', {}, ['Look at each step and choose an answer.', C.noteText(R, STEPS), 'Keys: ← and → move, N and P or A to D flip the variants, the numbers choose.'].filter(Boolean).join(' ')),
+      h('dt', {}, 'Who sees the answers'), h('dd', {}, S.db ? PRIVACY.claude : PRIVACY.folder, ' After the close, all reviewers see the summary.'));
+  }
+  function identityForm() {
+    const signed = S.me && S.me.id;
+    const name = h('input', { id: 'who-name', class: 'filter', autocomplete: 'name', placeholder: 'Your name' });
+    name.value = (S.me && S.me.name) || '';
+    const role = h('select', { id: 'who-role', class: 'filter' }, h('option', { value: '' }, 'Choose your role'),
+      C.ROLES.map((r) => h('option', { value: r }, ROLE_TEXT[r])));
+    role.value = (S.me && S.me.role) || '';
+    const start = () => {
+      const n = signed ? S.me.name : name.value.trim();
+      if (!n && !signed) { name.focus(); return; }
+      if (!role.value) { role.focus(); return; }
+      setIdentity(n, role.value);
+      go(0);
+    };
+    const nameRow = signed ? h('p', {}, 'You are signed in as ', h('strong', {}, S.me.name || 'a claude.ai user'), '.') : h('label', {}, 'Name ', name);
+    return h('div', { class: 'dr-who' }, nameRow, h('label', {}, 'Role ', role),
+      h('button', { type: 'button', class: 'dr-go', id: 'start', onclick: start }, S.answers && Object.keys(S.answers).length ? 'Continue' : 'Start the review'));
+  }
+  function ownerPanel() {
+    if (!S.owner || !S.db) return null;
+    const rows = (S.rows || []).map((r) => {
+      const p = C.progressOf(R, r);
+      return h('tr', {}, h('td', {}, displayName(r)), h('td', {}, ROLE_TEXT[r.role] || r.role), h('td', { class: 'num' }, `${p.answered} of ${p.total}`), h('td', { class: 'dr-wide' }, (r.updated || '').slice(0, 16).replace('T', ' ')));
+    });
+    const table = rows.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'dr-progress' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Reviewer'), h('th', {}, 'Role'), h('th', { class: 'num' }, 'Answered'), h('th', { class: 'dr-wide' }, 'Updated'))), h('tbody', {}, rows))) : h('p', {}, 'Nobody answered yet.');
+    return h('section', { class: 'dr-owner', id: 'owner' }, h('h2', {}, 'Progress (owner view)'),
+      h('p', { class: 'dr-small' }, 'This view shows who answered and how far, not the answers. The answers show here after you close the review.'),
+      table, closed() ? null : h('button', { type: 'button', class: 'dr-danger', id: 'close', onclick: closeReview }, 'Close the review'));
+  }
+  function introView() {
+    return h('div', { class: 'dr-intro' },
+      closed() ? h('p', { class: 'callout ok' }, 'The owner closed this review. ', h('a', { href: '#results' }, 'See the results.')) : null,
+      R.context ? h('p', { class: 'dr-context' }, R.context) : null,
+      ownerPanel(), factsList(), closed() ? null : identityForm());
+  }
+
+  function answerLabel(step, a) {
+    if (!a) return 'No answer';
+    if (Array.isArray(a.value)) return a.value.join(' > ');
+    const c = C.choicesFor(R, step).find((x) => x.id === String(a.value));
+    return c ? c.label : String(a.value);
+  }
+  function download() {
+    // A response file is always a typed name: `review merge` refuses a claude.ai id from a file.
+    const name = (S.me && S.me.name) || 'reviewer';
+    const rec = Object.assign(myRecord(), { review: DATA.id, reviewer: name, signedIn: false });
+    const slug = C.reviewerSlug(name);
+    const filename = `${DATA.id}-${slug}-r${ROUND}.json`;
+    const text = JSON.stringify(rec, null, 2) + '\n';
+    const fallback = () => {
+      const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: filename });
+      document.body.append(a); a.click(); a.remove();
+    };
+    if (S.downloads) S.downloads.save({ filename, data: text }).catch(fallback); else fallback();
+  }
+  function mineView() {
+    const rows = STEPS.map((s) => h('tr', {}, h('td', {}, h('a', { href: '#' + s.id }, s.title)), h('td', {}, answerLabel(s, S.answers[s.id])),
+      h('td', { class: 'dr-note-cell' }, s.type === 'text' ? '' : (S.answers[s.id] && S.answers[s.id].note) || ''), h('td', {}, problem(s) ? h('span', { class: 'dr-warn' }, problem(s)) : 'Done')));
+    return h('div', { class: 'dr-mine' }, h('div', { class: 'dr-crumbs' }, h('button', { type: 'button', class: 'dr-menu', onclick: toggleMenu }, '☰ Steps'), 'Your answers'),
+      h('h2', { class: 'dr-title' }, `${answeredCount()} of ${STEPS.length} steps answered`),
+      h('p', { id: 'save' }, SAVE_TEXT[S.save]),
+      h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Step'), h('th', {}, 'Your answer'), h('th', {}, 'Note'), h('th', {}, 'State'))), h('tbody', {}, rows))),
+      h('p', {}, h('button', { type: 'button', class: 'dr-go', id: 'download', onclick: download }, 'Download my answers (JSON)')),
+      h('p', { class: 'dr-small' }, S.save === 'db'
+        ? 'Your answers are saved on claude.ai. Do not send the file to the owner: the owner would count your answers two times. Keep it only as your copy.'
+        : 'Send the file to the owner, or put it in responses/ of the review folder. With Claude Code: /skillsaw:design-review respond <this folder>.'));
+  }
+
+  // ---------- the results, after the close ----------
+  // With the results/all snapshot, it is the copy of the signed-in records: responses.json can
+  // have the same people as "Reviewer <n>", so its signed-in records stay out.
+  function allRecords() {
+    const repo = (DATA.responses || []).filter((r) => !(S.results && S.results.length && r.signedIn === true));
+    return C.latest([].concat(repo, S.results || [])).records;
+  }
+  function countBars(step, sum) {
+    const labels = step.type === 'rank' ? (step.choices || []).map((c) => ({ id: c, label: c + ' (first place)' })) : C.choicesFor(R, step);
+    return h('div', { class: 'dr-bars' }, labels.map((c) => {
+      const n = sum.counts[c.id] || 0;
+      const pct = sum.total ? Math.round((n * 100) / sum.total) : 0;
+      return h('div', { class: 'dr-bar' + (c.id === sum.top && n ? ' top' : '') }, h('span', {}, c.label), h('i', { style: `--w:${pct}%` }), h('b', {}, String(n)));
+    }));
+  }
+  function textAnswers(sum, records) {
+    const byId = (id) => records.find((r) => r.reviewer === id) || { reviewer: id };
+    return h('ul', { class: 'dr-texts' }, sum.answers.map((a) => h('li', {}, h('strong', {}, displayName(byId(a.reviewer))), ` (${ROLE_TEXT[a.role] || a.role}): `, String(a.value))));
+  }
+  function notesByRole(step, sum, records) {
+    const roles = Object.keys(sum.notes);
+    if (!roles.length) return h('p', { class: 'dr-small' }, 'No notes.');
+    const byId = (id) => records.find((r) => r.reviewer === id) || { reviewer: id };
+    return h('div', { class: 'dr-notes' }, roles.map((role) => h('div', {}, h('h4', {}, ROLE_TEXT[role] || role),
+      h('ul', {}, sum.notes[role].map((n) => h('li', {}, h('strong', {}, displayName(byId(n.reviewer))), ' · ', answerLabel(step, n), ': ', n.note))))));
+  }
+  function reviewerTable(records, sums) {
+    const select = h('select', { class: 'filter', id: 'reviewer', 'aria-label': 'Reviewer' }, records.map((r, i) => h('option', { value: String(i) }, `${displayName(r)} (${ROLE_TEXT[r.role] || r.role}, round ${r.round})`)));
+    select.value = S.pick || '0';
+    const body = h('tbody');
+    const fill = () => {
+      S.pick = select.value;
+      const r = records[Number(select.value)];
+      body.replaceChildren(...R.steps.map((s) => h('tr', {}, h('td', {}, s.title), h('td', {}, answerLabel(s, r && r.answers[s.id])), h('td', {}, (r && r.answers[s.id] && r.answers[s.id].note) || ''))));
+    };
+    select.addEventListener('change', fill);
+    fill();
+    return h('section', { class: 'dr-each' }, h('h3', {}, 'The answers of each reviewer'), select,
+      h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Step'), h('th', {}, 'Answer'), h('th', {}, 'Note'))), body)));
+  }
+  function resultsView() {
+    const records = allRecords();
+    const sums = C.summarize(R, records);
+    const splits = sums.filter((s) => s.split).length;
+    const people = new Set(records.map((r) => r.reviewer)).size;
+    return h('div', { class: 'dr-results' }, h('div', { class: 'dr-crumbs' }, h('button', { type: 'button', class: 'dr-menu', onclick: toggleMenu }, '☰ Steps'), 'Results'),
+      h('h2', { class: 'dr-title' }, `${people} ${people === 1 ? 'reviewer' : 'reviewers'} · ${splits} ${splits === 1 ? 'split' : 'splits'}`),
+      records.length ? null : h('p', {}, 'No answers are in the page yet.'),
+      R.steps.map((step, i) => h('article', { class: 'dr-result card' + (sums[i].split ? ' split' : '') },
+        h('h3', {}, step.title, sums[i].split ? h('span', { class: 'dr-flag' }, 'Reviewers disagree') : null),
+        h('p', { class: 'dr-small' }, `${sums[i].total} ${sums[i].total === 1 ? 'answer' : 'answers'} · ${step.section}`),
+        step.type === 'text' ? textAnswers(sums[i], records) : countBars(step, sums[i]),
+        notesByRole(step, sums[i], records))),
+      records.length ? reviewerTable(records, sums) : null);
+  }
+
+  // ---------- navigation ----------
+  function draw() {
+    const view = S.at < 0 ? 'intro' : S.at >= STEPS.length ? (closed() ? 'results' : 'mine') : 'step';
+    document.body.dataset.view = view;
+    document.body.classList.remove('dr-menu-open');
+    drawRail();
+    const make = { intro: introView, results: resultsView, mine: mineView, step: () => stepView(S.at) }[view];
+    app.replaceChildren(make());
+  }
+  function canAnswer() { return S.me && S.me.role && (S.me.id || S.me.name); }
+  function go(i) {
+    const note = document.getElementById('note');
+    if (note && S.at >= 0 && S.at < STEPS.length && note.value !== (note.defaultValue || '')) note.dispatchEvent(new Event('change'));
+    if (i >= 0 && i < STEPS.length && closed()) i = STEPS.length;
+    if (i >= 0 && i < STEPS.length && !canAnswer()) i = -1;
+    S.at = Math.max(-1, Math.min(STEPS.length, i));
+    const hash = S.at < 0 ? 'intro' : S.at >= STEPS.length ? (closed() ? 'results' : 'summary') : STEPS[S.at].id;
+    try { history.replaceState(null, '', '#' + hash); } catch (e) { /* file:// in some browsers */ }
+    draw();
+    window.scrollTo(0, 0);
+  }
+  function fromHash() {
+    const id = location.hash.slice(1);
+    if (id === 'summary' || id === 'results') return STEPS.length;
+    const i = STEPS.findIndex((s) => s.id === id);
+    return i >= 0 ? i : -1;
+  }
+  window.addEventListener('hashchange', () => { const i = fromHash(); if (i !== S.at) go(i); });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('textarea, input, select') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowRight') return go(S.at + 1);
+    if (e.key === 'ArrowLeft') return go(S.at - 1);
+    const step = STEPS[S.at];
+    if (!step || S.at < 0 || closed()) return;
+    const k = e.key.toUpperCase();
+    const flipTo = step.variants.findIndex((v) => FLIP_KEY[v.key] === k);
+    if (flipTo >= 0 && step.variants.length > 1) return flip(step, flipTo);
+    const choices = C.choicesFor(R, step);
+    const n = Number(e.key);
+    if (n >= 1 && n <= choices.length) choose(step, choices[n - 1].id);
+  });
+
+  // ---------- the claude.ai runtime ----------
+  const within = (p, ms) => Promise.race([p, new Promise((ok) => setTimeout(() => ok(null), ms))]);
+  const use = (name) => within(Promise.resolve(window.claude && window.claude.use ? window.claude.use(name) : null).catch(() => null), 10000);
+  // The reviewer of a row is its document id, which the db rules verify, never a field of the body.
+  function docRecords(doc) {
+    const d = doc.data() || {};
+    const rounds = d.rounds && typeof d.rounds === 'object' ? d.rounds : {};
+    return Object.entries(rounds).map(([n, r]) => {
+      const raw = Object.assign(record(doc.id, String(d.role || ''), (r && r.answers) || {}, Number(n), String((r && r.updated) || '')), { signedIn: true });
+      return C.cleanRecord(R, raw, Date.now()).record;
+    }).filter(Boolean);
+  }
+  async function resolveNames(ids) {
+    if (!S.user || !ids.length) return;
+    const found = await S.user.profiles(ids);
+    for (const id of ids) if (found[id] && found[id].name) S.names[id] = found[id].name;
+  }
+  async function closeReview() {
+    if (!confirm('Close the review? The reviewers cannot change their answers after the close, and each reviewer sees the summary.')) return;
+    const snap = await S.db.collection('responses').get();
+    const records = snap.docs.flatMap(docRecords);
+    const closedAt = now();
+    await S.db.doc('results/all').set({ records, closedAt });
+    await S.db.doc('meta/state').set({ status: 'closed', round: ROUND, closedAt });
+  }
+  async function onState(doc) {
+    const d = doc.exists ? doc.data() : null;
+    if (!d || d.round !== ROUND) return;
+    S.status = d.status;
+    if (closed()) {
+      const res = await S.db.doc('results/all').get();
+      const rows = res.exists && Array.isArray(res.data().records) ? res.data().records : [];
+      S.results = rows.map((r) => C.cleanRecord(R, r, Date.now()).record).filter(Boolean);
+      await resolveNames([...new Set(S.results.map((r) => r.reviewer))]);
+      if (S.at >= 0) S.at = STEPS.length;
+    }
+    draw();
+  }
+  function onMine(doc) {
+    const d = doc.exists ? doc.data() : null;
+    if (!d || doc.metadata.hasPendingWrites) return;
+    S.otherRounds = Object.assign({}, d.rounds || {});
+    const mine = S.otherRounds[ROUND];
+    delete S.otherRounds[ROUND];
+    if (mine && !Object.keys(S.answers).length) { S.answers = mine.answers || {}; store.set(answersKey(), S.answers); }
+    if (d.role && !S.me.role) S.me.role = d.role;
+    S.save = 'db';
+    if (S.at < 0 || S.at >= STEPS.length) draw(); else drawRail();
+  }
+  async function onRows(snap) {
+    S.rows = snap.docs.flatMap(docRecords).filter((r) => r.round === ROUND);
+    await resolveNames(S.rows.map((r) => r.reviewer).filter((id) => !S.names[id]));
+    if (S.at < 0) draw();
+  }
+  async function signIn(user) {
+    const me = await user.me();
+    S.owner = me.isOwner || me.canEdit;
+    if (!me.id) return;
+    const typed = S.me;
+    S.me = { id: me.id, name: me.name, role: store.get(KEY + ':role:' + me.id) || (typed && typed.role) || '' };
+    S.answers = store.get(answersKey()) || {};
+  }
+  async function connect() {
+    const [user, db, downloads] = await Promise.all([use('user'), use('db'), use('downloads')]);
+    S.user = user; S.db = db; S.downloads = downloads;
+    if (user) await signIn(user);
+    if (!db) return draw();
+    const fail = () => { S.save = S.me && S.me.id ? 'failed' : 'local'; drawSave(); };
+    db.doc('meta/state').onSnapshot(onState, fail);
+    if (S.me && S.me.id) { db.doc('responses/' + S.me.id).onSnapshot(onMine, fail); S.save = 'db'; }
+    if (S.owner) db.collection('responses').onSnapshot(onRows, fail);
+    draw();
+  }
+
+  loadIdentity();
+  S.at = fromHash();
+  if (S.at >= 0 && S.at < STEPS.length) S.at = closed() ? STEPS.length : canAnswer() ? S.at : -1;
+  draw();
+  connect();
+})();
+</script>
+<script>
+// skillsaw share control. `skillsaw <kind> build` inlines this file into each document page, after
+// the scripts of the kind. It adds a Share button to the header of the page (or to the top bar of a
+// page with no header), and a link button to each section and each card with an id.
+// The links come from script.sk-share, which `tree build` writes: { key, title, publicBase, links }.
+// The knowledge base viewer gives a page in its frame other links with SkillsawShare.render(data).
+(() => {
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  };
+
+  // The browser copy of withPart in src/share/links.ts: keep the two the same.
+  const withPart = (url, part) => {
+    if (!part) return url;
+    const at = url.indexOf('#');
+    if (at === -1) return url + '#' + part;
+    return at === url.length - 1 ? url + part : url + '--' + part;
+  };
+  const hostOf = (url) => {
+    try { return new URL(url).hostname; } catch (e) { return ''; }
+  };
+  const NAMES = { team: 'Team link', public: 'Public link' };
+  const WHO = {
+    team: 'For the people who can open the artifact on claude.ai.',
+    public: 'For anyone with the link.',
+  };
+  const PRESS = 'Press Ctrl+C or ⌘C to copy the selected link.';
+
+  const read = () => {
+    const el = document.querySelector('script.sk-share');
+    try { return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; }
+  };
+  let data = read() || { title: document.title, links: [] };
+
+  // The link of the place where the reader is comes first: the public link on the public site.
+  const links = () => {
+    const all = (data.links || []).filter((l) => l && /^https?:\/\//.test(l.url));
+    const onPublic = data.publicBase && location.href.startsWith(data.publicBase + '/');
+    return onPublic ? all.filter((l) => l.kind === 'public').concat(all.filter((l) => l.kind !== 'public')) : all;
+  };
+
+  async function copy(text, field) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      // No clipboard access (an old browser, or a frame with no permission): select the text.
+      if (field) {
+        field.hidden = false;
+        field.value = text;
+        field.focus();
+        field.select();
+      }
+      return false;
+    }
+  }
+
+  // ---------- the toast of a link button ----------
+  let toastEl = null;
+  let quiet = 0;
+  function toast(text, link) {
+    if (!toastEl) {
+      toastEl = make('div', 'sk-toast');
+      toastEl.setAttribute('role', 'status');
+      toastEl.dataset.md = 'skip';
+      document.body.append(toastEl);
+    }
+    toastEl.textContent = text;
+    clearTimeout(quiet);
+    if (link) {
+      const field = make('input', 'sk-toast-field');
+      field.readOnly = true;
+      field.setAttribute('aria-label', 'Link');
+      toastEl.append(field);
+      field.value = link;
+      field.focus();
+      field.select();
+    } else quiet = setTimeout(() => (toastEl.textContent = ''), 3000);
+    toastEl.classList.toggle('on', true);
+    if (!link) setTimeout(() => toastEl.classList.toggle('on', Boolean(toastEl.textContent)), 3100);
+  }
+
+  // ---------- the Share button and its panel ----------
+  const wrap = make('div', 'sk-share');
+  wrap.dataset.md = 'skip';
+  const btn = make('button', 'sk-share-btn', 'Share');
+  btn.type = 'button';
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', 'sk-share-panel');
+  const panel = make('div', 'sk-share-panel');
+  panel.id = 'sk-share-panel';
+  panel.hidden = true;
+  panel.setAttribute('role', 'group');
+  panel.setAttribute('aria-label', 'Share this page');
+  wrap.append(btn, panel);
+
+  let said;
+  let mdField;
+  function fill() {
+    panel.textContent = '';
+    const list = links();
+    panel.append(make('p', 'sk-share-title', 'Share “' + (data.title || document.title) + '”'));
+    list.forEach((l, i) => {
+      const id = 'sk-share-' + i;
+      const label = make('label', 'sk-share-label', NAMES[l.kind] + ' · ' + hostOf(l.url));
+      label.htmlFor = id;
+      const row = make('div', 'sk-share-row');
+      const field = make('input');
+      field.id = id;
+      field.readOnly = true;
+      field.value = l.url;
+      const go = make('button', '', 'Copy');
+      go.type = 'button';
+      go.dataset.copy = String(i);
+      go.setAttribute('aria-label', 'Copy the ' + NAMES[l.kind].toLowerCase());
+      row.append(field, go);
+      panel.append(label, make('p', 'sk-share-who', WHO[l.kind]), row);
+    });
+    // A page alone on claude.ai cannot know its own claude.ai link: the menu of claude.ai has it.
+    const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+    if (inClaude && !list.some((l) => l.kind === 'team'))
+      panel.append(make('p', 'sk-share-claude',
+        'Team link: use Copy link in the claude.ai menu. It keeps the part of the page that you see.'));
+    if (!list.length && !inClaude)
+      panel.append(make('p', 'sk-share-none',
+        'This page has no link yet. Publish it to claude.ai, or set tracker.pagesUrl in the config of skillsaw.'));
+    const md = make('button', 'sk-share-md', 'Copy as Markdown link');
+    md.type = 'button';
+    md.hidden = !list.length;
+    mdField = make('input', 'sk-share-mdtext');
+    mdField.readOnly = true;
+    mdField.hidden = true;
+    mdField.setAttribute('aria-label', 'Markdown link');
+    said = make('p', 'sk-share-said');
+    said.setAttribute('role', 'status');
+    panel.append(md, mdField, said);
+  }
+
+  const say = (text) => {
+    said.textContent = text;
+  };
+  const markdownLink = (url) => '[' + String(data.title || document.title).replace(/([[\]])/g, '\\$1') + '](' + url + ')';
+
+  function show(open) {
+    if (open) fill();
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      const first = panel.querySelector('[data-copy], .sk-share-none');
+      if (first && first.localName === 'button') first.focus();
+    }
+  }
+  btn.addEventListener('click', () => show(panel.hidden));
+  panel.addEventListener('click', async (e) => {
+    const go = e.target.closest('[data-copy]');
+    const list = links();
+    if (go) {
+      const l = list[Number(go.dataset.copy)];
+      if (!l) return;
+      const field = panel.querySelector('#sk-share-' + go.dataset.copy);
+      say((await copy(l.url, field)) ? NAMES[l.kind] + ' copied.' : PRESS);
+    } else if (e.target.closest('.sk-share-md') && list[0]) {
+      say((await copy(markdownLink(list[0].url), mdField)) ? 'Markdown link copied.' : PRESS);
+    }
+  });
+  wrap.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || panel.hidden) return;
+    show(false);
+    btn.focus();
+  });
+  document.addEventListener('click', (e) => {
+    if (!panel.hidden && !wrap.contains(e.target)) show(false);
+  });
+
+  function place() {
+    const header = document.querySelector('main.sheet > header');
+    if (header && !header.hidden && getComputedStyle(header).display !== 'none') {
+      header.classList.add('sk-has-share');
+      header.prepend(wrap);
+      return;
+    }
+    const tools = document.querySelector('.sk-top .sk-tools');
+    wrap.classList.add('in-bar');
+    if (tools) tools.prepend(wrap);
+    else (document.querySelector('main.sheet') || document.body).prepend(wrap);
+  }
+
+  // ---------- the link button of each section and card ----------
+  const nameOf = (h) => [...h.childNodes].map((n) => n.textContent.trim()).filter(Boolean).join(' ');
+  function partLinks() {
+    const sheet = document.querySelector('main.sheet');
+    if (!sheet) return;
+    const heads = sheet.querySelectorAll('section[id] > h2, article[id] > h3, details[id] > summary');
+    for (const h of heads) {
+      if (h.querySelector(':scope > .sk-part-link')) continue;
+      const id = h.parentElement.id;
+      const a = make('a', 'sk-part-link');
+      a.href = '#' + id;
+      a.dataset.md = 'skip';
+      a.setAttribute('aria-label', 'Copy the link to ' + (nameOf(h) || id));
+      h.append(a);
+    }
+    sheet.addEventListener('click', async (e) => {
+      const a = e.target.closest && e.target.closest('a.sk-part-link');
+      if (!a) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = a.getAttribute('href').slice(1);
+      const first = links()[0];
+      const name = nameOf(a.parentElement) || id;
+      const copied = first ? copy(withPart(first.url, id)) : Promise.resolve(null);
+      // In the viewer, replace: the viewer adds the history entry when it hears of the hashchange.
+      const inViewer = document.documentElement.hasAttribute('data-sk-embed');
+      if (location.hash !== '#' + id) inViewer ? location.replace('#' + id) : (location.hash = id);
+      const ok = await copied;
+      if (ok === null) toast('This page has no link yet. Open Share to see why.');
+      else if (ok) toast('The link to ' + name + ' is copied.');
+      else toast(PRESS + ' ', withPart(first.url, id));
+    });
+  }
+
+  // The viewer (or a test) gives the page its links again.
+  window.SkillsawShare = {
+    withPart,
+    render(next) {
+      if (next) data = next;
+      if (!panel.hidden) fill();
+    },
+  };
+
+  const start = () => {
+    place();
+    partLinks();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script><!-- /skillsaw:script -->
+</body>
+</html>
