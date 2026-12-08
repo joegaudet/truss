@@ -1,0 +1,15 @@
+{
+  "issues": {},
+  "items": {},
+  "pages": {
+    "one-pager/2026-12-07-truss-control-plane": {
+      "kind": "one-pager",
+      "onePager": null,
+      "path": "docs/one-pagers/2026-12-07-truss-control-plane/index.html",
+      "title": "Truss: a control plane for constraints, rules and pipelines",
+      "tracker": null
+    }
+  },
+  "tracker": null,
+  "version": 1
+}

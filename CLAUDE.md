@@ -1,0 +1,66 @@
+# Truss
+
+Truss (`@truss-ts`) is an Ember Workbench library for constraints, reactive rules and step
+pipelines. It uses Google OR-Tools CP-SAT in the browser (WASM), on Node, and in Ruby (the
+`or-tools` gem). A control plane lets people build a model visibly, and each solve explains
+its result.
+
+## Status
+
+- The plan is the feature one-pager `docs/one-pagers/2026-12-07-truss-control-plane/index.html`.
+  Its status is **In review**. Nobody approved it yet.
+- There is no code yet. Do not write product code until the owner approves the one-pager.
+- Next step after approval: write the PRD with the skillsaw `prd` skill:
+  `npx @skillsaw/cli prd new truss --title "Truss" --owner "Joe Gaudet" --one-pager docs/one-pagers/2026-12-07-truss-control-plane`
+- Published copies (private artifacts):
+  - One-pager: https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg
+  - Knowledge base: https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46
+
+## Decisions of the owner (2026-12-07)
+
+Do not reopen a decision without a question to the owner. The interview table of the
+one-pager records each decision and its source.
+
+- Name: Truss, npm scope `@truss-ts`.
+- Flagships: a generic step-pipeline configurator (a render pipeline is the demo), a rules
+  configurator with "why not?", and an agent fleet scheduler for Foreman.
+- Runtimes: browser WASM (default `or-tools-wasm`), a Node server, and Ruby on the
+  `or-tools` gem. A JSON spec is the boundary, because the gem cannot load a `CpModelProto`.
+  Shared conformance fixtures keep TS and Ruby equal.
+- Authoring: TypeScript DSL, decision tables, visual graph, and agent-written changes.
+- Expression languages: Benchdog expressions, CEL and GoRules JDM, all three.
+- Rule kinds: constraints and reactive (event, condition, action) rules.
+- v1 scope: everything.
+- Design references: the Benchdog dashboard, Kiln and Lumberyard.
+- The reference is a private catering planner and rules engine. Its code never goes into
+  this repo. The catering example uses only generic logic and fake data. Do not name the
+  reference app or its files in this repo.
+
+## The design files
+
+- `docs/_design/chrome.html`: the Truss chrome, made from the Benchdog dashboard chrome.
+- `docs/_design/dashboard-used.css` and `docs/_design/truss.css`: the tokens (Joinery and the
+  Benchdog dashboard, with the Truss accent `#0e7490`).
+- `docs/_design/mockup-src/`: the source of the mock-ups. Each page is a Python dict in
+  `truss_pages*.py`. To make the mock-ups again:
+
+```sh
+python3 docs/_design/mockup-src/gen.py docs/_design/mockup-src docs/one-pagers/2026-12-07-truss-control-plane
+npx @skillsaw/cli one-pager build docs/one-pagers/2026-12-07-truss-control-plane
+npx @skillsaw/cli one-pager check docs/one-pagers/2026-12-07-truss-control-plane
+```
+
+Known problem: `npx @skillsaw/cli design check` passes on the mock-ups after `gen.py`, but
+fails after `one-pager build`, because the build rewrites the runtime blocks in the chrome.
+This is probably a skillsaw bug. It is not fixed.
+
+After a change to a page, publish it again (the skillsaw publish procedure), then run
+`npx @skillsaw/cli tree stale` until it prints `None`.
+
+## Rules
+
+- Write the test first, and see it fail.
+- Use the Ember Workbench libraries: Joinery, Lattice, Spline, Formwright, Switchyard,
+  Harnessed and Jig. Each component gets a harness test and a Jig story.
+- Write all prose in ASD-STE100 Simplified Technical English.
+- The repo is public. Never add details of the private reference app.
