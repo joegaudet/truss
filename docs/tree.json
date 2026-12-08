@@ -6,15 +6,15 @@
   "published": {
     "one-pager/2026-12-07-truss-control-plane": {
       "url": "https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg",
-      "hash": "42159c7e51ec2218a8fd7c01bf2c5e38f725ed3c605fa08876c52f5bb837b524"
+      "hash": "acc1bccd10535acebd370ffcdcf795d63470f1f2eed7f28da58350b59028d846"
     },
     "one-pager/index": {
       "url": "https://claude.ai/artifact/RvufRXXgGT2dRsjy8KbdoE",
-      "hash": "4507a79cca756bce7f074d5de7bc790ddac0bcec98039bde58bdbd4fc1ce4edb"
+      "hash": "0b6bdbc635f8a419a3d5d6a7404abe7eb18ed020848ec12581ee44430c96d733"
     },
     "tree": {
       "url": "https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46",
-      "hash": "8b5cc762babd4930ba175140d5b401329e5acc031ad332bd2e71fc24bc103fa0"
+      "hash": "bd91707594a159c27c772bfe0941c650a17ca216ec101e54b965c75fa852455d"
     }
   }
 }
