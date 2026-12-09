@@ -1,0 +1,147 @@
+{
+  "title": "Model builder design",
+  "purpose": "Pick the model builder layout that ships in release step 3 of Truss.",
+  "owner": "Joe Gaudet",
+  "status": "closed",
+  "links": {
+    "onePager": "docs/one-pagers/2026-12-07-truss-control-plane"
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "opened": "2026-12-08",
+      "hashes": {
+        "screen-models": "f01e57ab7cb8",
+        "one-or-each": "922bafa997db"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "screen-models",
+      "section": "Screens",
+      "type": "compare",
+      "title": "Model builder layout",
+      "prompt": "Which layout do you choose for the model builder?",
+      "reason": "A, the Benchdog layout, is a list of rules by priority and a solve panel. It is dense and fast for planners, but it shows no code. B, the Kiln layout, has a tree, a canvas that is visual or TypeScript, an inspector and a solve console. It is for developers, but it has the most parts to build. C, the Lumberyard layout, shows the model as a document of plain sentences with comments in the margin. It is for business owners, but large models make long documents.",
+      "evidence": [
+        {
+          "ref": "One-pager: models",
+          "href": "../../one-pagers/2026-12-07-truss-control-plane/index.html#examples"
+        }
+      ],
+      "variants": [
+        {
+          "key": "A",
+          "label": "A: Rule list and solve panel (Benchdog)",
+          "stage": {
+            "kind": "mockup",
+            "src": "../../one-pagers/2026-12-07-truss-control-plane/ui/models.html"
+          }
+        },
+        {
+          "key": "B",
+          "label": "B: Tree, canvas and inspector (Kiln)",
+          "stage": {
+            "kind": "mockup",
+            "src": "../../one-pagers/2026-12-07-truss-control-plane/ui/models-kiln.html"
+          }
+        },
+        {
+          "key": "C",
+          "label": "C: Document with comments (Lumberyard)",
+          "stage": {
+            "kind": "mockup",
+            "src": "../../one-pagers/2026-12-07-truss-control-plane/ui/models-doc.html"
+          }
+        }
+      ],
+      "source": {
+        "onePager": "models"
+      }
+    },
+    {
+      "id": "one-or-each",
+      "section": "Screens",
+      "type": "pick",
+      "title": "One layout or one for each user",
+      "prompt": "Does step 3 ship one layout, or one layout for each kind of user?",
+      "reason": "One layout is less work in step 3. One layout for each kind of user (planners, developers, business owners) fits each group, but step 3 builds and tests three screens.",
+      "choices": [
+        "One layout for all users",
+        "One layout for each kind of user"
+      ],
+      "evidence": [
+        {
+          "ref": "One-pager: UI examples",
+          "href": "../../one-pagers/2026-12-07-truss-control-plane/index.html#examples"
+        }
+      ],
+      "source": {
+        "onePager": "models"
+      },
+      "variants": []
+    }
+  ],
+  "interview": [
+    {
+      "question": "What must this review decide, in one sentence?",
+      "answer": "The model builder layout that ships in release step 3.",
+      "source": "User (2026-12-08)"
+    },
+    {
+      "question": "Which choices go into the review?",
+      "answer": "The three model builder designs of tab 1 of the one-pager, and whether to ship one or one for each kind of user.",
+      "source": "One-pager"
+    },
+    {
+      "question": "Do you approve this list of steps?",
+      "answer": "Not needed. The owner chose layout A for all users on the decisions page, so the review closed with no reviewers.",
+      "source": "User (2026-12-08)"
+    },
+    {
+      "question": "Which URL opens the repo files for a reviewer?",
+      "answer": "https://github.com/joegaudet/truss/blob/docs/joe/truss-prd/",
+      "source": "Code (git remote and branch)"
+    },
+    {
+      "question": "Is there a deadline?",
+      "answer": "No deadline. The owner closes the review.",
+      "source": "Assumption: the recommended option."
+    },
+    {
+      "question": "Who sees the answers while the review is open?",
+      "answer": "Each reviewer sees only their own answers. The owner sees who answered and how far.",
+      "source": "Assumption: the recommended option."
+    },
+    {
+      "question": "How do the reviewers get the review?",
+      "answer": "Not decided. Nothing is published in this session.",
+      "source": "User"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-08",
+      "author": "Joe Gaudet (agent)",
+      "change": "Drafted the review."
+    },
+    {
+      "date": "2026-12-08",
+      "author": "Joe Gaudet (agent)",
+      "change": "The owner chose A, one layout for all users. The review closed with no reviewers. PRD DEC-5 records the result."
+    },
+    {
+      "date": "2026-12-08",
+      "author": "Joe Gaudet",
+      "change": "Open."
+    },
+    {
+      "date": "2026-12-08",
+      "author": "Joe Gaudet",
+      "change": "Closed."
+    }
+  ],
+  "context": "Truss is a control plane for constraints, rules and step pipelines on OR-Tools CP-SAT. The model builder is the first screen of release step 3. People see a model, change its rules and solve it in one place.",
+  "repoUrl": "https://github.com/joegaudet/truss/blob/docs/joe/truss-prd/"
+}

@@ -8,10 +8,15 @@ its result.
 ## Status
 
 - The plan is the feature one-pager `docs/one-pagers/2026-12-07-truss-control-plane/index.html`.
-  Its status is **In review**. Nobody approved it yet.
-- There is no code yet. Do not write product code until the owner approves the one-pager.
-- Next step after approval: write the PRD with the skillsaw `prd` skill:
-  `npx @skillsaw/cli prd new truss --title "Truss" --owner "Joe Gaudet" --one-pager docs/one-pagers/2026-12-07-truss-control-plane`
+  Its status is **Approved** (2026-12-08).
+- The PRD is `docs/prd/2026-12-08-truss/index.html`. Its status is **Draft**. Its work items
+  start with the four feasibility spikes FW-1 to FW-4.
+- The model builder uses layout A (rule list and solve panel) for all users: PRD DEC-5,
+  chosen on 2026-12-08. The design review `docs/design-reviews/2026-12-08-model-builder-design/`
+  is closed with this result.
+- The conformance suite pins the or-tools gem 0.18.2: PRD DEC-6. FW-1 tests it.
+- The packages `@truss-ts/spec` and `@truss-ts/test-support` exist, but they have no product
+  code yet. See "The gate".
 - Published copies (private artifacts):
   - One-pager: https://claude.ai/artifact/97XK9rDNrUpttGTvdBSVjg
   - Knowledge base: https://claude.ai/artifact/MSb6FGR4Jjbz1wxnCsRy46
