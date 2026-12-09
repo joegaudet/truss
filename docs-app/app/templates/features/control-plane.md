@@ -1,6 +1,6 @@
-# Control Plane
+# Control plane
 
-**Status: Planned.** This feature is not built yet. This page tells what the plan gives.
+**Status: Planned.** This feature is not built yet.
 
 The control plane lets people build a model visibly. It uses Joinery components in the Benchdog
 dashboard shell, Lattice for tables, Spline for graphs, Formwright for forms and Switchyard for

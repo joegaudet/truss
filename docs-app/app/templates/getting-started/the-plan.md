@@ -1,4 +1,4 @@
-# The Plan
+# The plan
 
 **Status: Planned.** The plan is a feature one-pager. Its status is "In review".
 

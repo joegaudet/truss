@@ -1,6 +1,6 @@
-# Fleet Scheduler
+# Fleet scheduler
 
-**Status: Planned.** This feature is not built yet. This page tells what the plan gives.
+**Status: Planned.** This feature is not built yet.
 
 A lead plans a run of coding agents. The solver puts each work item on an agent and a model
 variant.

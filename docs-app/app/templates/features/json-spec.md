@@ -1,6 +1,6 @@
-# JSON Spec
+# JSON spec
 
-**Status: Planned.** This feature is not built yet. This page tells what the plan gives.
+**Status: Planned.** This feature is not built yet.
 
 A JSON spec is the boundary of Truss. The `or-tools` gem cannot load a CP-SAT model proto, so
 TypeScript and Ruby each compile the one JSON spec. Shared fixtures keep the two runtimes equal.

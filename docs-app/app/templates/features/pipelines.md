@@ -1,6 +1,6 @@
 # Pipelines
 
-**Status: Planned.** This feature is not built yet. This page tells what the plan gives.
+**Status: Planned.** This feature is not built yet.
 
 A builder draws the steps of a pipeline on a Spline graph. Each step has variants, with a time,
 a cost, a quality and needs. The solver picks one variant for each step.

@@ -1,6 +1,6 @@
-# Objective Stages
+# Objective stages
 
-**Status: Planned.** This feature is not built yet. This page tells what the plan gives.
+**Status: Planned.** This feature is not built yet.
 
 A model can have more than one objective. The objectives run in stages.
 

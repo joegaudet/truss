@@ -1,6 +1,6 @@
-# Why Not?
+# Why not?
 
-**Status: Planned.** This feature is not built yet. This page tells what the plan gives.
+**Status: Planned.** This feature is not built yet.
 
 For a closed option of the [configurator](configurator.md), the choices of the user and the rule
 groups are assumptions. The conflict set names the rules and the choices that block the option.
