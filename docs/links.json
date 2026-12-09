@@ -1,12 +1,557 @@
 {
   "issues": {},
-  "items": {},
+  "items": {
+    "prd/2026-12-08-truss#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2",
+        "DEC-6"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-3",
+        "FR-8",
+        "FR-10"
+      ],
+      "title": "Spike FW-1: the or-tools gem supports the spec features"
+    },
+    "prd/2026-12-08-truss#WI-10": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-5"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-5"
+      ],
+      "title": "TypeScript DSL writes a spec"
+    },
+    "prd/2026-12-08-truss#WI-11": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-5",
+        "WI-2"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-6"
+      ],
+      "title": "Compile a spec to a CpModelProto"
+    },
+    "prd/2026-12-08-truss#WI-12": {
+      "adrs": [],
+      "decisions": [
+        "DEC-3"
+      ],
+      "depends": [
+        "WI-11"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-7",
+        "NFR-1"
+      ],
+      "title": "Solve machine and the solve-wasm adapter"
+    },
+    "prd/2026-12-08-truss#WI-13": {
+      "adrs": [],
+      "decisions": [
+        "DEC-6"
+      ],
+      "depends": [
+        "WI-12"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-10"
+      ],
+      "title": "Objectives in stages"
+    },
+    "prd/2026-12-08-truss#WI-14": {
+      "adrs": [],
+      "decisions": [
+        "DEC-6"
+      ],
+      "depends": [
+        "WI-12",
+        "WI-4"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-8",
+        "FR-9"
+      ],
+      "title": "Explain and relax by priority"
+    },
+    "prd/2026-12-08-truss#WI-15": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-12",
+        "WI-8"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-11",
+        "FR-2"
+      ],
+      "title": "Node solve endpoint and the conformance suite on three runtimes"
+    },
+    "prd/2026-12-08-truss#WI-16": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-11"
+      ],
+      "title": "Rack solve endpoint in the Ruby gem"
+    },
+    "prd/2026-12-08-truss#WI-17": {
+      "adrs": [],
+      "decisions": [
+        "DEC-5",
+        "DEC-3"
+      ],
+      "depends": [
+        "WI-14"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-7",
+        "FR-12",
+        "NFR-3"
+      ],
+      "title": "TrussSolvePanel component"
+    },
+    "prd/2026-12-08-truss#WI-18": {
+      "adrs": [],
+      "decisions": [
+        "DEC-5"
+      ],
+      "depends": [
+        "WI-17",
+        "WI-10"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-12",
+        "NFR-3"
+      ],
+      "title": "TrussModelBuilder in layout A (rule list and solve panel)"
+    },
+    "prd/2026-12-08-truss#WI-19": {
+      "adrs": [],
+      "decisions": [
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-3"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-13"
+      ],
+      "title": "Expression AST and the Benchdog front end"
+    },
+    "prd/2026-12-08-truss#WI-2": {
+      "adrs": [],
+      "decisions": [
+        "DEC-3"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-6",
+        "FR-7",
+        "NFR-1"
+      ],
+      "title": "Spike FW-2: two WASM ports solve the same CpModelProto"
+    },
+    "prd/2026-12-08-truss#WI-20": {
+      "adrs": [],
+      "decisions": [
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-19"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-13"
+      ],
+      "title": "CEL and JDM front ends"
+    },
+    "prd/2026-12-08-truss#WI-21": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-20",
+        "WI-11"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-14"
+      ],
+      "title": "Gap and overlap checks for decision tables"
+    },
+    "prd/2026-12-08-truss#WI-22": {
+      "adrs": [],
+      "decisions": [
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-21",
+        "WI-17"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-13",
+        "FR-14",
+        "NFR-3"
+      ],
+      "title": "TrussDecisionTable component"
+    },
+    "prd/2026-12-08-truss#WI-23": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-19"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-15",
+        "FR-16"
+      ],
+      "title": "Reactive rules engine and run log in TS"
+    },
+    "prd/2026-12-08-truss#WI-24": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-23",
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-15",
+        "FR-16",
+        "NFR-6",
+        "NFR-7"
+      ],
+      "title": "Ruby reactive runner and the run log migration"
+    },
+    "prd/2026-12-08-truss#WI-25": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-24",
+        "WI-17"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-16",
+        "NFR-3"
+      ],
+      "title": "TrussRuleRuns page"
+    },
+    "prd/2026-12-08-truss#WI-26": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-13"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-17"
+      ],
+      "title": "Pipeline model"
+    },
+    "prd/2026-12-08-truss#WI-27": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-26",
+        "WI-17"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-17",
+        "NFR-3"
+      ],
+      "title": "TrussPipelineEditor component"
+    },
+    "prd/2026-12-08-truss#WI-28": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-14"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-18"
+      ],
+      "title": "Configurator propagation and why-not"
+    },
+    "prd/2026-12-08-truss#WI-29": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-28",
+        "WI-17"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-18",
+        "NFR-3"
+      ],
+      "title": "TrussConfigurator and TrussWhyNot components"
+    },
+    "prd/2026-12-08-truss#WI-3": {
+      "adrs": [],
+      "decisions": [
+        "DEC-4"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-13"
+      ],
+      "title": "Spike FW-3: one AST round-trips Benchdog, CEL and JDM"
+    },
+    "prd/2026-12-08-truss#WI-30": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-15"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-19"
+      ],
+      "title": "Foreman change requests and fixture impact"
+    },
+    "prd/2026-12-08-truss#WI-31": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-30",
+        "WI-24"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-19",
+        "NFR-3",
+        "NFR-6",
+        "NFR-7"
+      ],
+      "title": "TrussChangeRequest page and the change request migration"
+    },
+    "prd/2026-12-08-truss#WI-32": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-13"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-20"
+      ],
+      "title": "Fleet model with two objective stages"
+    },
+    "prd/2026-12-08-truss#WI-33": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-32"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-21",
+        "FR-23"
+      ],
+      "title": "Fleet replan loop and the small fleet queue"
+    },
+    "prd/2026-12-08-truss#WI-34": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-32"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-22"
+      ],
+      "title": "Why so long"
+    },
+    "prd/2026-12-08-truss#WI-35": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-33",
+        "WI-34",
+        "WI-17"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-20",
+        "FR-21",
+        "FR-22",
+        "NFR-3"
+      ],
+      "title": "Foreman adapter and the TrussFleetPlan page"
+    },
+    "prd/2026-12-08-truss#WI-36": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-35",
+        "WI-31",
+        "WI-29",
+        "WI-27",
+        "WI-25",
+        "WI-22",
+        "WI-18",
+        "WI-16",
+        "WI-9"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-24",
+        "NFR-2"
+      ],
+      "title": "Freeze spec v1 at 1.0"
+    },
+    "prd/2026-12-08-truss#WI-37": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-36"
+      ],
+      "issue": null,
+      "reqs": [
+        "NFR-3",
+        "NFR-4"
+      ],
+      "title": "Site and guide"
+    },
+    "prd/2026-12-08-truss#WI-4": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-6"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-8",
+        "FR-18"
+      ],
+      "title": "Spike FW-4: the conflict set is small enough for a why-not"
+    },
+    "prd/2026-12-08-truss#WI-5": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2"
+      ],
+      "depends": [
+        "WI-1",
+        "WI-2"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-24"
+      ],
+      "title": "Spec v1 JSON Schema and TS validator"
+    },
+    "prd/2026-12-08-truss#WI-6": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-5"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2"
+      ],
+      "title": "Conformance fixture format and first fixtures"
+    },
+    "prd/2026-12-08-truss#WI-7": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2",
+        "DEC-6"
+      ],
+      "depends": [
+        "WI-1",
+        "WI-5"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-3"
+      ],
+      "title": "Ruby spec validator and compiler on the or-tools gem"
+    },
+    "prd/2026-12-08-truss#WI-8": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-6",
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2",
+        "NFR-2"
+      ],
+      "title": "Ruby conformance runner in CI"
+    },
+    "prd/2026-12-08-truss#WI-9": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-8"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-4",
+        "NFR-5"
+      ],
+      "title": "Catering example with fake data and a privacy check"
+    }
+  },
   "pages": {
     "one-pager/2026-12-07-truss-control-plane": {
       "kind": "one-pager",
       "onePager": null,
       "path": "docs/one-pagers/2026-12-07-truss-control-plane/index.html",
       "title": "Truss: a control plane for constraints, rules and pipelines",
+      "tracker": null
+    },
+    "prd/2026-12-08-truss": {
+      "kind": "prd",
+      "onePager": "one-pager/2026-12-07-truss-control-plane",
+      "path": "docs/prd/2026-12-08-truss/index.html",
+      "title": "Truss",
       "tracker": null
     }
   },
