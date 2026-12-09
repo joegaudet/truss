@@ -1,7 +1,7 @@
 # Introduction
 
-**Status: Planned.** Truss is not released. There is no solver code yet. This guide tells what
-the plan gives. The plan can change before the first release.
+**Status: Planned.** Truss is not released. There is no solver code yet. The plan can change
+before the first release.
 
 Truss is the Ember Workbench library for constraints, reactive rules and step pipelines. Google
 OR-Tools CP-SAT solves a Truss model in the browser, on Node or in Ruby. A control plane lets

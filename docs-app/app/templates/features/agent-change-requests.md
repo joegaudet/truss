@@ -1,6 +1,6 @@
-# Agent Change Requests
+# Agent change requests
 
-**Status: Planned.** This feature is not built yet. This page tells what the plan gives.
+**Status: Planned.** This feature is not built yet.
 
 A planner asks for a rule in plain words. The Foreman agent writes a change to the spec or to
 the DSL. It cannot publish.

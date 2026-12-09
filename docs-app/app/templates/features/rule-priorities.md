@@ -1,6 +1,6 @@
-# Rule Priorities
+# Rule priorities
 
-**Status: Planned.** This feature is not built yet. This page tells what the plan gives.
+**Status: Planned.** This feature is not built yet.
 
 Each rule group has a priority. A group that is not hard gets an enforcement literal.
 

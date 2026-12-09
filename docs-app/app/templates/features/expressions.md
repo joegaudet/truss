@@ -1,6 +1,6 @@
 # Expressions
 
-**Status: Planned.** This feature is not built yet. This page tells what the plan gives.
+**Status: Planned.** This feature is not built yet.
 
 A rule can use one of three expression languages: Benchdog expressions, CEL or GoRules JDM.
 Each language parses into one AST. A switch of language prints the same AST in the other

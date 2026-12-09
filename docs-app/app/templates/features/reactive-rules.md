@@ -1,6 +1,6 @@
-# Reactive Rules
+# Reactive rules
 
-**Status: Planned.** This feature is not built yet. This page tells what the plan gives.
+**Status: Planned.** This feature is not built yet.
 
 A constraint tells what must be true. A reactive rule tells what to do when an event or a
 schedule fires. One editor holds both kinds of rule.

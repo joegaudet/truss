@@ -1,6 +1,6 @@
 # Configurator
 
-**Status: Planned.** This feature is not built yet. This page tells what the plan gives.
+**Status: Planned.** This feature is not built yet.
 
 A customer builds an order in a Formwright form. Each choice fixes a variable. For each open
 option, a quick solve asks if the option can still be true. The form closes the options that

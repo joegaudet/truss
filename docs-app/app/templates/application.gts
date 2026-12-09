@@ -1,6 +1,7 @@
 import { PageNav } from 'kolay/components'
 import { title } from '../titles.ts'
 import WorkbenchFooter from '../components/workbench-footer.gts'
+import GuidePalette from '../guide-palette.gts'
 
 const LOGO = `${import.meta.env.BASE_URL}logo.svg`
 const SITE = 'https://joegaudet.com/truss/'
@@ -12,12 +13,13 @@ const WIDE = typeof matchMedia === 'function' && matchMedia('(min-width: 861px)'
 <template>
   <header class='guide-header'>
     <a class='guide-brand' href={{SITE}}>
-      <img src={{LOGO}} alt='' width='26' height='26' />
+      <img src={{LOGO}} alt='' width='28' height='28' />
       <strong>Truss</strong>
       <span class='guide-tag'>Guide</span>
     </a>
     <nav aria-label='Site'>
-      <a href={{SITE}}>Home</a>
+      <GuidePalette />
+      <a class='wide-only' href={{SITE}}>Home</a>
       <a href='https://github.com/joegaudet/truss'>GitHub</a>
     </nav>
   </header>

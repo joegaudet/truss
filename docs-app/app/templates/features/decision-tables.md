@@ -1,6 +1,6 @@
-# Decision Tables
+# Decision tables
 
-**Status: Planned.** This feature is not built yet. This page tells what the plan gives.
+**Status: Planned.** This feature is not built yet.
 
 A rules author edits the rows of a decision table. Each cell is an expression in Benchdog, CEL
 or JDM syntax. A table has inputs, outputs and a hit policy, as in DMN.

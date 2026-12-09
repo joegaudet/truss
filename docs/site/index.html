@@ -6,17 +6,49 @@
     <title>Truss: constraints, rules and pipelines for Ember and Rails</title>
     <meta
       name="description"
-      content="Truss is a planned Ember Workbench library for constraints, reactive rules and step pipelines, on Google OR-Tools CP-SAT in the browser, on Node and in Ruby. Each solve explains its result."
+      content="Truss is a planned Ember Workbench library for constraints, reactive rules and step pipelines. Google OR-Tools CP-SAT solves the model in the browser, on Node or in Ruby, and a failed solve names the rules that conflict."
     />
-    <link rel="canonical" href="https://joegaudet.com/truss/" />
+    <link rel="canonical" href="https://ember-workbench.dev/truss/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Truss" />
     <meta
       property="og:title"
       content="Truss: constraints, rules and pipelines for Ember and Rails"
     />
-    <meta property="og:url" content="https://joegaudet.com/truss/" />
-    <meta name="theme-color" content="#9a3412" />
+    <meta
+      property="og:description"
+      content="A constraint solver for Ember and Rails that tells you why a plan fails. Planned: not released."
+    />
+    <meta property="og:url" content="https://ember-workbench.dev/truss/" />
+    <meta property="og:image" content="https://ember-workbench.dev/truss/social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Truss: a constraint solver for Ember and Rails that tells you why a plan fails."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b0b14" />
+    <!-- The remembered light or dark choice, else the system setting, before the page draws. -->
+    <script>
+      try {
+        const saved = localStorage.getItem('truss-site-scheme')
+        const dark = saved
+          ? saved === 'dark'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.classList.toggle('dark', dark)
+      } catch {
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.classList.add('dark')
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+    />
     <!-- site.css first: it puts its layer below the layer of Joinery. -->
     <link rel="stylesheet" href="site.css" />
     <!-- The CSS of Joinery, as an app imports it (`pnpm site:css` copies it in). -->
@@ -24,6 +56,7 @@
     <link rel="stylesheet" href="joinery/joinery.css" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="workbench-footer.css" />
+    <script src="site.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -33,68 +66,267 @@
           ><img src="logo.svg" alt="" width="28" height="28" /><span>Truss</span></a
         >
         <ul>
-          <li><a href="#ideas">Ideas</a></li>
-          <li><a href="#flagships">Flagships</a></li>
+          <li class="wide-only"><a href="#control-plane">Control plane</a></li>
+          <li class="wide-only"><a href="#use-cases">Use cases</a></li>
           <li><a href="guide/">Guide</a></li>
           <li><a href="https://github.com/joegaudet/truss">GitHub</a></li>
+          <li>
+            <button
+              type="button"
+              class="mode-toggle"
+              aria-label="Dark mode"
+              aria-pressed="false"
+              data-site-scheme-toggle
+            >
+              <svg
+                class="when-light"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <svg
+                class="when-dark"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+                />
+              </svg>
+            </button>
+          </li>
         </ul>
       </div>
     </nav>
 
-    <header class="hero">
-      <div class="container">
-        <p class="status-badge">Planned: not released</p>
-        <h1>Constraints, rules and pipelines for Ember and Rails</h1>
-        <p class="hero-sub">
-          Truss gives an app one model for constraints, reactive rules and step pipelines. Google
-          OR-Tools CP-SAT solves the model in the browser, on Node or in Ruby. A control plane lets
-          people build the model visibly. Each solve explains its result, and each failed solve
-          tells which rules conflict.
-        </p>
-        <p class="hero-actions">
-          <a
-            class="jn-button jn-button-variant-default jn-button-size-default"
-            data-slot="button"
-            href="guide/"
-            >Read the guide</a
+    <header class="hero-band">
+      <div class="wood" aria-hidden="true"></div>
+      <script>
+        // A new wood grain on each load: a random seed and grain size.
+        ;(() => {
+          const wood = document.currentScript.previousElementSibling
+          const s = Math.floor(Math.random() * 10000)
+          const f = `${(0.0004 + Math.random() * 0.0004).toFixed(5)} ${(0.007 + Math.random() * 0.005).toFixed(4)}`
+          const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' viewBox='0 0 1600 900' preserveAspectRatio='none'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${f}' numOctaves='2' seed='${s}'/><feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 0.83  0 0 0 0 0.64  1 0 0 0 0'/><feComponentTransfer><feFuncA type='table' tableValues='0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0'/></feComponentTransfer></filter><rect width='1600' height='900' filter='url(#g)'/></svg>`
+          wood.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`
+        })()
+      </script>
+      <div class="container hero">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            Constraints, rules and pipelines for Ember and Rails
+            <span class="pill">Planned: not released</span>
+          </p>
+          <h1>
+            A constraint solver that tells you
+            <span class="gradient-text">why a plan fails</span>.
+          </h1>
+          <p class="hero-sub">
+            Truss puts constraints, reactive rules and step pipelines in one model. Google OR-Tools
+            CP-SAT solves the model in the browser, on Node or in Ruby. When no plan fits, Truss
+            names the rule groups that conflict, and it can turn off the lowest priority group to
+            find a plan.
+          </p>
+          <p class="hero-actions">
+            <a href="guide/">Read the guide</a>
+            <a
+              class="ghost"
+              href="https://github.com/joegaudet/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane"
+              >Read the plan</a
+            >
+          </p>
+        </div>
+
+        <figure class="hero-art">
+          <div
+            class="mock"
+            role="img"
+            aria-label="The Truss model builder. A solve of the weekly catering plan is infeasible, and Truss names the two rule groups that conflict."
           >
-          <a
-            class="jn-button jn-button-variant-outline jn-button-size-default"
-            data-slot="button"
-            href="https://github.com/joegaudet/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane"
-            >Read the plan</a
-          >
-        </p>
+            <div class="mock-head">
+              <strong>Weekly catering plan</strong>
+              <span>models / catering · spec v3</span>
+            </div>
+            <div class="mock-body">
+              <div>
+                <p class="mock-label">Rules, by priority</p>
+                <ol class="rules">
+                  <li class="rule conflict">
+                    <span class="prio">1</span><span class="name">One restaurant for each meal</span
+                    ><span class="lang">hard</span>
+                    <code>sum(assign[meal, *]) == 1</code>
+                  </li>
+                  <li class="rule conflict">
+                    <span class="prio">2</span><span class="name">Daily capacity</span
+                    ><span class="lang">CEL</span>
+                    <code>meals(restaurant, day) &lt;= restaurant.daily_capacity</code>
+                  </li>
+                  <li class="rule">
+                    <span class="prio">3</span><span class="name">Cuisine variety</span
+                    ><span class="lang">Benchdog</span>
+                    <code>count(client, cuisine) &lt;= 2</code>
+                  </li>
+                  <li class="rule">
+                    <span class="prio">4</span><span class="name">Even weekdays</span
+                    ><span class="lang">JDM</span>
+                    <code>max(per_day) - min(per_day) &lt;= 2</code>
+                  </li>
+                </ol>
+              </div>
+              <div class="solve">
+                <ul class="states" aria-label="Solve states">
+                  <li>idle</li>
+                  <li>solving</li>
+                  <li>improving</li>
+                  <li>optimal</li>
+                  <li class="on">infeasible</li>
+                  <li>timeout</li>
+                </ul>
+                <p class="verdict">No plan with all the rules on.</p>
+                <p class="why">
+                  <b>2 Daily capacity</b>: Tue lunch needs 9 meals, and the 3 restaurants in range
+                  have a capacity of 6. It conflicts with <b>1 One restaurant for each meal</b>.
+                </p>
+                <div class="lits">
+                  <span class="c">sufficient_assumptions_for_infeasibility</span> →
+                  [lit(group:capacity), lit(group:one-per-meal)]
+                </div>
+                <div class="mock-actions">
+                  <span class="primary">Relax by priority</span><span>Explain more</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption>
+            A drawing of the planned model builder, with a solve that has no plan. There is no live
+            demo yet. The plan has
+            <a
+              href="https://github.com/joegaudet/truss/tree/main/docs/one-pagers/2026-12-07-truss-control-plane"
+              >the mock-ups of each screen</a
+            >.
+          </figcaption>
+        </figure>
       </div>
     </header>
 
     <main id="main">
       <section class="container" aria-labelledby="status-title">
-        <h2 id="status-title">Status</h2>
-        <p>
-          Truss is on the bench of the
-          <a href="https://ember-workbench.dev/">Ember Workbench</a>. The plan is a feature
-          one-pager, and it is in review. There is no solver code yet. Each feature on this site is
-          <strong>planned</strong>. The plan can change before the first release.
-        </p>
+        <div class="status">
+          <h2 id="status-title" class="eyebrow">Status</h2>
+          <p>
+            Truss is on the bench of the <a href="https://ember-workbench.dev/">Ember Workbench</a>.
+            The feature one-pager is approved, and the PRD is a draft. There is no solver code yet,
+            and no package on npm. Each feature on this site is planned, and the plan can change
+            before the first release.
+          </p>
+        </div>
       </section>
 
-      <section class="container" id="ideas" aria-labelledby="ideas-title">
-        <h2 id="ideas-title">The ideas of the plan</h2>
+      <section class="container" id="control-plane" aria-labelledby="control-plane-title">
+        <div class="section-head">
+          <p class="eyebrow">The control plane</p>
+          <h2 id="control-plane-title">Screens for the people who own the rules</h2>
+          <p>
+            A planner or an operator changes the rules in a browser, solves the model, and reads why
+            a solve failed. These pictures are mock-ups from the plan. Each screen is made from
+            Joinery, Lattice, Spline and Formwright parts.
+          </p>
+        </div>
+        <ul class="screens">
+          <li>
+            <figure>
+              <img
+                src="screens/models.jpg"
+                width="1440"
+                height="900"
+                loading="lazy"
+                alt="The model builder: rules in priority order, variables, objectives in stages and a solve panel."
+              />
+              <figcaption>
+                <strong>Model builder.</strong> Rules in priority order, objectives in stages, and a
+                solve on WASM, Node or Ruby.
+              </figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img
+                src="screens/configurator.jpg"
+                width="1440"
+                height="900"
+                loading="lazy"
+                alt="The configurator: a form where the options that cannot work are closed, with a reason for each one."
+              />
+              <figcaption>
+                <strong>Configurator.</strong> A form closes each option that cannot work, and "Why
+                not?" names the rules that block it.
+              </figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img
+                src="screens/pipelines.jpg"
+                width="1440"
+                height="900"
+                loading="lazy"
+                alt="The pipeline editor: steps on a graph, each with variants, and the budgets of the run."
+              />
+              <figcaption>
+                <strong>Step pipelines.</strong> Steps on a Spline graph. The solver picks one
+                variant for each step inside the budgets.
+              </figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img
+                src="screens/fleet.jpg"
+                width="1440"
+                height="900"
+                loading="lazy"
+                alt="The agent fleet scheduler: work items on coding agents, on a timeline, with the rate limits and the budget."
+              />
+              <figcaption>
+                <strong>Agent fleet scheduler.</strong> Work items on coding agents, with two agents
+                never on one file.
+              </figcaption>
+            </figure>
+          </li>
+        </ul>
+      </section>
+
+      <section class="container" id="model" aria-labelledby="model-title">
+        <div class="section-head">
+          <p class="eyebrow">The model</p>
+          <h2 id="model-title">What a Truss model holds</h2>
+          <p>
+            A model is a JSON spec. TypeScript and Ruby both write it, and shared fixtures keep the
+            two runtimes equal.
+          </p>
+        </div>
         <ul class="cards">
           <li>
-            <h3>A JSON spec is the boundary</h3>
+            <h3>Rule groups with a priority</h3>
             <p>
-              TypeScript and Ruby each compile one JSON spec. Shared fixtures keep the two runtimes
-              equal.
+              Each group has an enforcement literal. A failed solve names the groups that conflict,
+              and a relaxed solve turns off the lowest priority first.
             </p>
           </li>
           <li>
-            <h3>Rules have a priority</h3>
-            <p>Truss relaxes rule groups by priority, and names the groups that conflict.</p>
-          </li>
-          <li>
-            <h3>Objectives run in stages</h3>
+            <h3>Objectives in stages</h3>
             <p>
               Each stage locks the score of the stage before it, and uses the last plan as a hint.
             </p>
@@ -103,38 +335,34 @@
             <h3>Constraints and reactive rules</h3>
             <p>
               A constraint tells what must be true. A reactive rule tells what to do when an event
-              or a schedule fires. One editor holds both.
+              or a schedule fires. One editor holds both kinds.
             </p>
           </li>
           <li>
-            <h3>Every way of authoring</h3>
+            <h3>Four ways to write a rule</h3>
             <p>
-              A TypeScript DSL, decision tables, pipeline graphs, documents and agent requests all
-              write the same spec. Benchdog, CEL and JDM expressions parse into one AST.
-            </p>
-          </li>
-          <li>
-            <h3>A control plane in the Workbench look</h3>
-            <p>
-              The control plane uses Joinery, Lattice for tables, Spline for graphs and Formwright
-              for forms.
+              A TypeScript DSL, decision tables, pipeline graphs and change requests from an agent.
+              Benchdog, CEL and JDM expressions parse into one AST.
             </p>
           </li>
         </ul>
       </section>
 
-      <section class="container" id="flagships" aria-labelledby="flagships-title">
-        <h2 id="flagships-title">The flagships</h2>
+      <section class="container" id="use-cases" aria-labelledby="use-cases-title">
+        <div class="section-head">
+          <p class="eyebrow">Use cases</p>
+          <h2 id="use-cases-title">The three apps of the first release</h2>
+        </div>
         <ul class="cards">
           <li>
             <h3>Step pipelines</h3>
             <p>
               A builder draws steps on a Spline graph. The solver picks one variant for each step
-              inside the budgets.
+              inside the budgets. A render pipeline is the demo.
             </p>
           </li>
           <li>
-            <h3>A configurator with "why not?"</h3>
+            <h3>A configurator with "Why not?"</h3>
             <p>
               A customer fills in a Formwright form. The solver closes the options that cannot work,
               and tells why for each one.
@@ -150,16 +378,27 @@
         </ul>
       </section>
 
-      <section class="container" aria-labelledby="runtimes-title">
-        <h2 id="runtimes-title">Three runtimes, one spec</h2>
-        <ul>
-          <li>The browser, on CP-SAT in WebAssembly (<code>or-tools-wasm</code> by default).</li>
-          <li>A Node server, with a solve endpoint.</li>
-          <li>Ruby, on the <code>or-tools</code> gem, with a Rack solve endpoint.</li>
+      <section class="container" id="runtimes" aria-labelledby="runtimes-title">
+        <div class="section-head">
+          <p class="eyebrow">Runtimes</p>
+          <h2 id="runtimes-title">Solvers in the browser, on Node and in Ruby</h2>
+        </div>
+        <ul class="runtimes">
+          <li>
+            <h3>Browser</h3>
+            <p>CP-SAT in WebAssembly, in a worker. <code>or-tools-wasm</code> is the default.</p>
+          </li>
+          <li>
+            <h3>Node</h3>
+            <p>A solve endpoint on a Node server, with several solve workers.</p>
+          </li>
+          <li>
+            <h3>Ruby</h3>
+            <p>The <code>or-tools</code> gem, with a Rack solve endpoint for a Rails app.</p>
+          </li>
         </ul>
       </section>
     </main>
-
     <!-- workbench-footer: written by scripts/workbench-footer/footer.mjs; do not edit -->
     <!-- prettier-ignore -->
     <footer class="wb-footer">
